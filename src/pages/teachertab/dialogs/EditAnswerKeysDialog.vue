@@ -366,7 +366,7 @@ watch(isOpen, (newVal) => {
                 label="Release answer feedback to students"
                 color="primary"
                 inset
-                hint="When off, students only see their score and total correct count."
+                hint="When off, students only see that their submission was received; scores and feedback stay hidden."
                 persistent-hint
               />
             </v-col>

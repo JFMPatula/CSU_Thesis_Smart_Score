@@ -183,7 +183,7 @@ export default async function handler(req: any, res: any) {
     return
   }
 
-  if (!(await applyDurableRateLimit(req, res, 3, 60 * 60 * 1000, `grade:${quizId}`))) return
+  if (!(await applyDurableRateLimit(req, res, 100, 60 * 60 * 1000, `grade:${quizId}`))) return
   if (!(await applyDurableRateLimit(req, res, 30, 60_000, 'grade'))) return
 
   const admin = getAdminClient()

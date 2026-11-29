@@ -62,8 +62,12 @@ npm run build
 npm run lint:check
 ```
 
+## Credits
+
+Derived from centmarde's CSU-SmartScore and the Vue 3 + Vuetify + Supabase thesis template (`centmarde/thesis-template-web-reusable`). Original work © 2025 centmarde, licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for the full notice.
+
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
+This project is licensed under the [Apache License 2.0](LICENSE).
 
 [Report Bug](https://github.com/JFMPatula/CSU_Thesis_Smart_Score/issues) · [Request Feature](https://github.com/JFMPatula/CSU_Thesis_Smart_Score/issues) · [Discussions](https://github.com/JFMPatula/CSU_Thesis_Smart_Score/discussions)

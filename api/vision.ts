@@ -237,7 +237,7 @@ export default async function handler(req: any, res: any) {
     admin = caller.admin
   }
 
-  const rateLimit = isPrivileged ? 30 : 10
+  const rateLimit = isPrivileged ? 30 : 100
   if (!(await applyDurableRateLimit(req, res, rateLimit, 60_000, 'vision'))) return
 
   const geminiKey = process.env.GEMINI_API_KEY

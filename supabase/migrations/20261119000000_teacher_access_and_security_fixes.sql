@@ -1,4 +1,4 @@
-﻿-- Ensure teacher/admin accounts can access their tools even if role_pages were not seeded
+-- Ensure teacher/admin accounts can access their tools even if role_pages were not seeded
 -- for an existing database, and lock legacy unclaimed submissions.
 
 -- Teacher permissions (idempotent)
@@ -36,7 +36,7 @@ where lower(r.title) = 'admin'
 -- Legacy unclaimed submissions had no claim code and could be claimed without one.
 -- Lock them so they cannot be claimed with an empty code; teachers can re-link manually.
 update public.students
-set claim_code_hash = encode(gen_random_bytes(16), 'hex')
+set claim_code_hash = replace(gen_random_uuid()::text, '-', '')
 where user_id is null
   and claim_code_hash is null;
 
@@ -135,7 +135,7 @@ revoke all on function public.get_my_student_results() from public, anon;
 grant execute on function public.get_my_student_results() to authenticated;
 
 alter table public.answer_keys
-  alter column access_code set default upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
+  alter column access_code set default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
 
 update public.answer_keys
 set access_code = default
@@ -144,10 +144,11 @@ where access_code is null or btrim(access_code) = '';
 create or replace function public.ensure_answer_key_access_code()
 returns trigger
 language plpgsql
+set search_path = public, extensions
 as $$
 begin
   if new.access_code is null or btrim(new.access_code) = '' then
-    new.access_code := upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
+    new.access_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
   end if;
   return new;
 end;
@@ -193,11 +194,11 @@ begin
     select 1
     from auth.users u
     where u.id = p_user_id
-      and nullif(u.app_metadata->>'role', '') is not null
+      and nullif(u.raw_app_meta_data->>'role', '') is not null
       and exists (
         select 1
         from public.roles r
-        where r.id = (u.app_metadata->>'role')::integer
+        where r.id = (u.raw_app_meta_data->>'role')::integer
           and lower(r.title) = 'student'
       )
   ) then
@@ -256,4 +257,3 @@ $$;
 
 revoke all on function public.teacher_clear_student_claim(integer) from public, anon;
 grant execute on function public.teacher_clear_student_claim(integer) to authenticated;
-

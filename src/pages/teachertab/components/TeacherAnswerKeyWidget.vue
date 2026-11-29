@@ -8,9 +8,11 @@ import DeleteAnswerKeyDialog from '../dialogs/DeleteAnswerKeyDialog.vue'
 import ViewQrCodeDialog from '../dialogs/ViewQrCodeDialog.vue'
 import ViewAnswerDialog from '../dialogs/ViewAnswerDialog.vue'
 import { formatDate } from '@/pages/student/utils/helpers'
+import { useToast } from 'vue-toastification'
 
 const answerKeysStore = useAnswerKeysStore()
 const { mobile } = useDisplay()
+const toast = useToast()
 
 // Dialogs state
 const showCreateDialog = ref(false)
@@ -26,6 +28,7 @@ const viewMode = ref<'table' | 'card'>('table')
 const headers = [
   { title: 'Title', key: 'title', sortable: true },
   { title: 'Description', key: 'description', sortable: false },
+  { title: 'Access Code', key: 'access_code', sortable: false },
   { title: 'Status', key: 'is_active', sortable: true },
   { title: 'Created At', key: 'created_at', sortable: true },
   { title: 'Actions', key: 'actions', sortable: false, align: 'center' as const }
@@ -66,6 +69,17 @@ const handleViewAnswer = (answerKey: AnswerKey) => {
 
 const toggleAnswerKeyStatus = async (answerKey: AnswerKey) => {
   await answerKeysStore.toggleAnswerKeyStatus(answerKey.id!, !answerKey.is_active)
+}
+
+const copyAccessCode = async (answerKey: AnswerKey) => {
+  if (!answerKey.access_code) return
+  try {
+    await navigator.clipboard.writeText(answerKey.access_code)
+    toast.success('Access code copied - share it with your students')
+  } catch (error) {
+    console.error('Error copying access code:', error)
+    toast.error('Could not copy the access code')
+  }
 }
 
 const getStatusColor = (isActive: boolean) => {
@@ -174,6 +188,23 @@ onMounted(() => {
           <template v-slot:item.description="{ item }">
             <div class="text-truncate" style="max-width: 200px;">
               {{ item.description || 'No description' }}
+            </div>
+          </template>
+
+          <template v-slot:item.access_code="{ item }">
+            <div class="d-flex align-center">
+              <span class="font-weight-medium">{{ item.access_code || 'Not set' }}</span>
+              <v-tooltip v-if="item.access_code" text="Copy access code">
+                <template v-slot:activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-content-copy"
+                    size="x-small"
+                    variant="text"
+                    @click.stop="copyAccessCode(item)"
+                  />
+                </template>
+              </v-tooltip>
             </div>
           </template>
 
@@ -325,6 +356,15 @@ onMounted(() => {
                   <p class="text-body-2 text-medium-emphasis">
                     {{ item.description || 'No description provided' }}
                   </p>
+                  <div v-if="item.access_code" class="d-flex align-center text-body-2">
+                    <span class="mr-2">Access code: <strong>{{ item.access_code }}</strong></span>
+                    <v-btn
+                      icon="mdi-content-copy"
+                      size="x-small"
+                      variant="text"
+                      @click.stop="copyAccessCode(item)"
+                    />
+                  </div>
                 </v-card-text>
 
                 <v-card-actions class="pt-0">
