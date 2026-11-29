@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, computed, ref } from "vue";
+import { onMounted, onUnmounted, computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useToast } from "vue-toastification";
 import { useDisplay } from "vuetify";
@@ -36,6 +36,12 @@ const scoreResults = ref<any>(null);
 const submissionData = ref<any>(null);
 const quizNotFound = ref(false);
 const accessCode = ref("");
+const accessCodeVerified = ref(false);
+const verifyingAccessCode = ref(false);
+
+watch(accessCode, () => {
+  accessCodeVerified.value = false;
+});
 
 // Which dialog should open after the reminders are acknowledged
 const remindersNext = ref<'upload' | 'camera'>('upload');
@@ -56,7 +62,9 @@ const requiresAccessCode = computed(() => quizInfo.value?.requiresAccessCode ===
 const hasAccessCode = computed(
   () => !requiresAccessCode.value || accessCode.value.trim().length > 0,
 );
-const canSubmitQuiz = computed(() => isQuizActive.value && hasAccessCode.value);
+const canSubmitQuiz = computed(
+  () => isQuizActive.value && hasAccessCode.value && !verifyingAccessCode.value,
+);
 const isQuizLoaded = computed(() => studentQuizStore.isQuizLoaded);
 const loading = computed(
   () => !isQuizLoaded.value && !quizNotFound.value && quizId.value !== "",
@@ -106,7 +114,34 @@ const openUploadDialog = () => {
   showRemindersDialog.value = true;
 };
 
-const handleProceedAfterReminders = () => {
+const verifyAccessCodeBeforeAction = async () => {
+  if (!requiresAccessCode.value) return true;
+
+  const trimmedCode = accessCode.value.trim();
+  if (!trimmedCode) {
+    toast.error("Enter the access code before submitting your answers.");
+    return false;
+  }
+
+  if (accessCodeVerified.value) return true;
+
+  verifyingAccessCode.value = true;
+  try {
+    await studentQuizStore.verifyQuizAccessCode(quizId.value, trimmedCode);
+    accessCodeVerified.value = true;
+    return true;
+  } catch (error: any) {
+    accessCodeVerified.value = false;
+    toast.error(error?.message || "Invalid access code.");
+    return false;
+  } finally {
+    verifyingAccessCode.value = false;
+  }
+};
+
+const handleProceedAfterReminders = async () => {
+  if (!(await verifyAccessCodeBeforeAction())) return;
+
   if (remindersNext.value === 'camera') {
     showCameraDialog.value = true;
   } else {
@@ -126,14 +161,7 @@ const openSearchDialog = () => {
  */
 const handleImageSubmit = async (image: File | Blob) => {
   try {
-    if (requiresAccessCode.value) {
-      const trimmedCode = accessCode.value.trim();
-      if (!trimmedCode) {
-        toast.error("Enter the access code before submitting your answers.");
-        return;
-      }
-      await studentQuizStore.verifyQuizAccessCode(quizId.value, trimmedCode);
-    }
+    if (!(await verifyAccessCodeBeforeAction())) return;
 
     console.log("📷 Processing image for quiz:", quizId.value);
     submittedImage.value = image;
@@ -290,9 +318,12 @@ onUnmounted(() => {
                   density="comfortable"
                   prepend-inner-icon="mdi-key"
                   autocomplete="off"
-                  :disabled="!isQuizActive"
+                  :disabled="!isQuizActive || verifyingAccessCode"
                   hide-details
                 />
+                <div v-if="requiresAccessCode && hasAccessCode && !accessCodeVerified" class="text-caption text-medium-emphasis mt-2">
+                  Access code will be verified before submission.
+                </div>
               </v-card-text>
             </v-card>
 
