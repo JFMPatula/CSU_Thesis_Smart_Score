@@ -63,7 +63,10 @@ const hasAccessCode = computed(
   () => !requiresAccessCode.value || accessCode.value.trim().length > 0,
 );
 const canSubmitQuiz = computed(
-  () => isQuizActive.value && hasAccessCode.value && !verifyingAccessCode.value,
+  () =>
+    isQuizActive.value &&
+    (!requiresAccessCode.value || accessCodeVerified.value) &&
+    !verifyingAccessCode.value,
 );
 const isQuizLoaded = computed(() => studentQuizStore.isQuizLoaded);
 const loading = computed(
@@ -311,18 +314,31 @@ onUnmounted(() => {
                   <v-icon size="small" class="mr-1">mdi-lock-outline</v-icon>
                   Access code required
                 </div>
-                <v-text-field
-                  v-model="accessCode"
-                  label="Enter the access code given by your teacher"
-                  variant="outlined"
-                  density="comfortable"
-                  prepend-inner-icon="mdi-key"
-                  autocomplete="off"
-                  :disabled="!isQuizActive || verifyingAccessCode"
-                  hide-details
-                />
-                <div v-if="requiresAccessCode && hasAccessCode && !accessCodeVerified" class="text-caption text-medium-emphasis mt-2">
-                  Access code will be verified before submission.
+                <div class="d-flex ga-2 align-start">
+                  <v-text-field
+                    v-model="accessCode"
+                    label="Enter the access code given by your teacher"
+                    variant="outlined"
+                    density="comfortable"
+                    prepend-inner-icon="mdi-key"
+                    autocomplete="off"
+                    :disabled="!isQuizActive || verifyingAccessCode"
+                    hide-details="auto"
+                    @keyup.enter="verifyAccessCodeBeforeAction"
+                    @blur="() => { if (accessCode.trim() && !accessCodeVerified) verifyAccessCodeBeforeAction(); }"
+                  />
+                  <v-btn
+                    color="primary"
+                    variant="flat"
+                    :loading="verifyingAccessCode"
+                    :disabled="!isQuizActive || !hasAccessCode || accessCodeVerified"
+                    @click="verifyAccessCodeBeforeAction"
+                  >
+                    {{ accessCodeVerified ? 'Verified' : 'Verify' }}
+                  </v-btn>
+                </div>
+                <div v-if="accessCodeVerified" class="text-caption text-success mt-2">
+                  Access code verified.
                 </div>
               </v-card-text>
             </v-card>
