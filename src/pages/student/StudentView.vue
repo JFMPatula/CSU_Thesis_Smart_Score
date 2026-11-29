@@ -63,10 +63,7 @@ const hasAccessCode = computed(
   () => !requiresAccessCode.value || accessCode.value.trim().length > 0,
 );
 const canSubmitQuiz = computed(
-  () =>
-    isQuizActive.value &&
-    (!requiresAccessCode.value || accessCodeVerified.value) &&
-    !verifyingAccessCode.value,
+  () => isQuizActive.value && hasAccessCode.value && !verifyingAccessCode.value,
 );
 const isQuizLoaded = computed(() => studentQuizStore.isQuizLoaded);
 const loading = computed(
@@ -104,7 +101,8 @@ const fetchQuizInfo = async () => {
 /**
  * Open camera dialog
  */
-const openCameraDialog = () => {
+const openCameraDialog = async () => {
+  if (!(await verifyAccessCodeBeforeAction())) return;
   remindersNext.value = 'camera';
   showRemindersDialog.value = true;
 };
@@ -112,7 +110,8 @@ const openCameraDialog = () => {
 /**
  * Open upload dialog
  */
-const openUploadDialog = () => {
+const openUploadDialog = async () => {
+  if (!(await verifyAccessCodeBeforeAction())) return;
   remindersNext.value = 'upload';
   showRemindersDialog.value = true;
 };
