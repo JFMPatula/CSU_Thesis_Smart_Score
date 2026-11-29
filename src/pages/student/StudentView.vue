@@ -126,13 +126,22 @@ const openSearchDialog = () => {
  */
 const handleImageSubmit = async (image: File | Blob) => {
   try {
+    if (requiresAccessCode.value) {
+      const trimmedCode = accessCode.value.trim();
+      if (!trimmedCode) {
+        toast.error("Enter the access code before submitting your answers.");
+        return;
+      }
+      await studentQuizStore.verifyQuizAccessCode(quizId.value, trimmedCode);
+    }
+
     console.log("📷 Processing image for quiz:", quizId.value);
     submittedImage.value = image;
 
     // Close the current dialogs
     showUploadDialog.value = false;
     showCameraDialog.value = false;
-  showRemindersDialog.value = false;
+    showRemindersDialog.value = false;
 
     console.log("🔄 Processing answer sheet...");
 
@@ -148,9 +157,14 @@ const handleImageSubmit = async (image: File | Blob) => {
 
     // Open the edit answers dialog
     showEditAnswersDialog.value = true;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error processing answer sheet:", error);
-    toast.error("Failed to process answer sheet. Please try again.");
+    const message = error?.message || "Failed to process answer sheet. Please try again.";
+    if (/access code/i.test(message)) {
+      toast.error(message);
+    } else {
+      toast.error("Failed to process answer sheet. Please try again.");
+    }
   }
 };
 

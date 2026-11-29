@@ -108,6 +108,27 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
     };
 
     /**
+     * Verify quiz access code before allowing image processing/submission.
+     */
+    const verifyQuizAccessCode = async (quizId: string | number, accessCode: string) => {
+        const response = await fetch('/api/verify-access-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                quizId: Number(quizId),
+                accessCode: accessCode.trim(),
+            }),
+        });
+
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload?.valid) {
+            throw new Error(payload?.error || 'Invalid access code');
+        }
+
+        return payload;
+    };
+
+    /**
      * Grade and persist a student submission on the server.
      * The correct answers never reach the browser.
      */
@@ -173,6 +194,7 @@ export const useStudentQuizStore = defineStore('studentQuiz', () => {
         addScannedAnswers,
         submitAnswers,
         getQuizDisplayInfo,
+        verifyQuizAccessCode,
         gradeStudentSubmission,
     };
 });
