@@ -12,6 +12,8 @@ interface AnswerKeyData {
     answer_type: 'multiple_choice' | 'true_false' | 'fill_blank' | 'essay' | 'matching';
     options?: string[];
     points?: number;
+    accepted_answers?: string[];
+    grading_note?: string;
   }>;
   metadata: {
     total_questions: number;
@@ -32,6 +34,8 @@ const loading = ref(false)
 const saving = ref(false)
 const numberOfQuestions = ref(10)
 const individualAnswers = ref<{ [key: number]: string }>({})
+const acceptedAnswers = ref<{ [key: number]: string }>({})
+const gradingNotes = ref<{ [key: number]: string }>({})
 const showFullImageDialog = ref(false)
 const selectedAnswers = ref<Set<number>>(new Set())
 const bulkDeleteMode = ref(false)
@@ -92,6 +96,8 @@ const loadAnswerKeyData = () => {
       }
     }
     individualAnswers.value = {}
+    acceptedAnswers.value = {}
+    gradingNotes.value = {}
     return
   }
 
@@ -113,10 +119,16 @@ const loadAnswerKeyData = () => {
 
     // Convert questions to individual answers format
     const answers: { [key: number]: string } = {}
+    const accepted: { [key: number]: string } = {}
+    const notes: { [key: number]: string } = {}
     answerKeyData.value.questions.forEach(q => {
       answers[q.question_number] = q.correct_answer
+      accepted[q.question_number] = Array.isArray(q.accepted_answers) ? q.accepted_answers.join(', ') : ''
+      notes[q.question_number] = q.grading_note || ''
     })
     individualAnswers.value = answers
+    acceptedAnswers.value = accepted
+    gradingNotes.value = notes
     numberOfQuestions.value = Math.max(answerKeyData.value.metadata.total_questions, 10)
   } catch (error) {
     console.error('Error parsing answer key data:', error)
@@ -130,22 +142,34 @@ const loadAnswerKeyData = () => {
       }
     }
     individualAnswers.value = {}
+    acceptedAnswers.value = {}
+    gradingNotes.value = {}
   }
 }
 
 const parseIndividualAnswers = () => {
   const questions = []
+  const previousByNumber = new Map(
+    answerKeyData.value.questions.map(question => [question.question_number, question] as const)
+  )
 
   for (let i = 1; i <= numberOfQuestions.value; i++) {
     const answer = individualAnswers.value[i]
     if (answer && answer.trim()) {
+      const previous = previousByNumber.get(i)
       questions.push({
+        ...(previous || {}),
         question_number: i,
-        question_text: '',
+        question_text: previous?.question_text || '',
         correct_answer: answer.trim(),
-        answer_type: 'multiple_choice' as const,
-        options: [],
-        points: 1
+        answer_type: previous?.answer_type || ('multiple_choice' as const),
+        options: previous?.options || [],
+        points: previous?.points || 1,
+        accepted_answers: (acceptedAnswers.value[i] || '')
+          .split(',')
+          .map(item => item.trim())
+          .filter(Boolean),
+        grading_note: (gradingNotes.value[i] || '').trim()
       })
     }
   }
@@ -157,6 +181,13 @@ const parseIndividualAnswers = () => {
 const hasValidAnswers = computed(() => {
   return Object.values(individualAnswers.value).some(answer => answer && answer.trim())
 })
+
+const ruleQuestions = computed(() =>
+  Object.keys(individualAnswers.value)
+    .map(Number)
+    .filter(questionNumber => individualAnswers.value[questionNumber]?.trim())
+    .sort((a, b) => a - b)
+)
 
 const saveAnswerKey = async () => {
   if (!selectedAnswerKey.value?.id) {
@@ -517,6 +548,40 @@ const removeSelectedAnswers = () => {
                   </v-col>
                 </v-row>
               </div>
+
+              <v-expansion-panels v-if="hasValidAnswers" class="mt-4">
+                <v-expansion-panel title="Grading rules">
+                  <v-expansion-panel-text>
+                    <div class="text-body-2 text-medium-emphasis mb-4">
+                      Accepted answers are additional answers with the same meaning. The grading note is applied literally by the AI grader.
+                    </div>
+                    <v-row v-for="questionNumber in ruleQuestions" :key="`rules-${questionNumber}`">
+                      <v-col cols="12" md="5">
+                        <v-text-field
+                          v-model="acceptedAnswers[questionNumber]"
+                          :label="`Q${questionNumber} accepted answers`"
+                          variant="outlined"
+                          density="compact"
+                          placeholder="Comma-separated equivalents"
+                          clearable
+                          @input="parseIndividualAnswers"
+                        />
+                      </v-col>
+                      <v-col cols="12" md="7">
+                        <v-text-field
+                          v-model="gradingNotes[questionNumber]"
+                          :label="`Q${questionNumber} grading note`"
+                          variant="outlined"
+                          density="compact"
+                          placeholder="e.g. Town only; Village is incorrect"
+                          clearable
+                          @input="parseIndividualAnswers"
+                        />
+                      </v-col>
+                    </v-row>
+                  </v-expansion-panel-text>
+                </v-expansion-panel>
+              </v-expansion-panels>
 
               <!-- Summary -->
               <div v-if="hasValidAnswers" class="mt-4">

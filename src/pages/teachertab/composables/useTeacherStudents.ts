@@ -11,6 +11,8 @@ export interface StudentWithQuizInfo extends Student {
 export interface TeacherStudentsFilters {
   answerKeyId?: number | null
   scoreRange?: 'excellent' | 'good' | 'fair' | 'needs-improvement' | 'below-average' | 'not-graded' | null
+  reviewStatus?: 'pending_review' | 'finalized' | null
+  aiAwardedOnly?: boolean
   searchQuery?: string
 }
 
@@ -18,10 +20,29 @@ export interface TeacherStudentsStats {
   totalStudents: number
   totalAnswerKeys: number
   gradedStudents: number
+  pendingReviews: number
+  aiAwarded: number
   averageScore: number
   highestScore: number
   lowestScore: number
   passRate: number
+}
+
+export const hasAiAwardedCredit = (student: Student): boolean => {
+  const answers = Array.isArray(student.answers) ? student.answers : []
+  return answers.some((answer: any) =>
+    answer?.aiAutoAccepted === true ||
+    answer?.aiAutoCredit === true ||
+    answer?.provisionalCredit === true
+  )
+}
+
+export const getPaperReviewCounts = (student: Student): { graded: number; pending: number } => {
+  const answers = Array.isArray(student.answers) ? student.answers : []
+  const pending = answers.filter((answer: any) =>
+    answer?.needsReview === true || answer?.provisionalCredit === true
+  ).length
+  return { graded: answers.length - pending, pending }
 }
 
 export const useTeacherStudents = () => {
@@ -34,6 +55,8 @@ export const useTeacherStudents = () => {
   const filters = ref<TeacherStudentsFilters>({
     answerKeyId: null,
     scoreRange: null,
+    reviewStatus: null,
+    aiAwardedOnly: false,
     searchQuery: ''
   })
 
@@ -98,6 +121,16 @@ export const useTeacherStudents = () => {
       })
     }
 
+    if (filters.value.reviewStatus) {
+      filtered = filtered.filter(student =>
+        (student.review_status || 'finalized') === filters.value.reviewStatus
+      )
+    }
+
+    if (filters.value.aiAwardedOnly) {
+      filtered = filtered.filter(student => hasAiAwardedCredit(student))
+    }
+
     // Filter by search query
     if (filters.value.searchQuery) {
       const query = filters.value.searchQuery.toLowerCase()
@@ -108,7 +141,12 @@ export const useTeacherStudents = () => {
       )
     }
 
-    return filtered
+    return [...filtered].sort((a, b) => {
+      const aPending = (a.review_status || 'finalized') === 'pending_review' ? 0 : 1
+      const bPending = (b.review_status || 'finalized') === 'pending_review' ? 0 : 1
+      if (aPending !== bPending) return aPending - bPending
+      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    })
   })
 
   // Computed - Statistics
@@ -122,6 +160,8 @@ export const useTeacherStudents = () => {
       totalStudents: students.length,
       totalAnswerKeys: userAnswerKeys.value.length,
       gradedStudents: validScores.length,
+      pendingReviews: students.filter(student => (student.review_status || 'finalized') === 'pending_review').length,
+      aiAwarded: students.filter(hasAiAwardedCredit).length,
       averageScore: validScores.length > 0
         ? validScores.reduce((sum, score) => sum + score, 0) / validScores.length
         : 0,

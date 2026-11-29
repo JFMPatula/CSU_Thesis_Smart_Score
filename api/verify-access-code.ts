@@ -1,4 +1,4 @@
-﻿import { applyDurableRateLimit, getAdminClient, parseBody } from './_lib/http.js'
+import { applyDurableRateLimit, getAdminClient, parseBody } from './_lib/http.js'
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {

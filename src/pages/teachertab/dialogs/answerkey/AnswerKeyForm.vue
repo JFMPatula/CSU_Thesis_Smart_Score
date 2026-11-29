@@ -50,6 +50,23 @@
           />
         </v-col>
 
+        <v-col cols="12">
+          <v-select
+            :model-value="formData.grading_mode"
+            @update:model-value="updateField('grading_mode', $event || 'suggest')"
+            label="AI grading mode"
+            :items="[
+              { title: 'Suggest only (instructor confirms AI credit)', value: 'suggest' },
+              { title: 'Auto-accept high-confidence AI verdicts', value: 'auto' }
+            ]"
+            item-title="title"
+            item-value="value"
+            variant="outlined"
+            hint="Suggest only keeps every AI-graded paper pending until an instructor reviews and finalizes it."
+            persistent-hint
+          />
+        </v-col>
+
         <!-- Access code -->
         <v-col cols="12">
           <v-text-field
@@ -229,6 +246,7 @@ interface FormData {
   description: string
   is_active: boolean
   release_feedback: boolean
+  grading_mode: 'auto' | 'suggest'
   access_code: string
   answer_images: string | null
   answer_keys: any

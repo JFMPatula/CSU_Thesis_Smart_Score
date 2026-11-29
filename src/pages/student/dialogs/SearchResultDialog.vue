@@ -41,7 +41,10 @@ const canSearch = computed(() =>
 
 const noResultsFound = computed(() =>
   hasSearched.value && searchResults.value.length === 0
-);
+)
+
+const pendingLabel = (student: Student) =>
+  student.review_status === 'pending_review' ? 'Instructor review' : 'Pending release';
 
 /**
  * Search for student records
@@ -251,7 +254,7 @@ const handleSearchEnter = () => {
                         {{ student.score ?? 'N/A' }}%
                       </v-chip>
                       <v-chip v-else color="info" size="small" variant="tonal">
-                        Pending release
+                        {{ pendingLabel(student) }}
                       </v-chip>
                     </div>
                   </div>
@@ -261,7 +264,7 @@ const handleSearchEnter = () => {
                   <div class="d-flex align-center justify-space-between mt-1">
                     <span>{{ formatDate(student.created_at) }}</span>
                     <span class="text-caption">
-                      {{ student.feedback_released === false && student.score == null ? 'Score hidden until released' : (student.remarks || 'No remarks') }}
+                      {{ student.feedback_released === false && student.score == null ? 'Score hidden until finalized and released' : (student.remarks || 'No remarks') }}
                     </span>
                   </div>
                 </v-list-item-subtitle>

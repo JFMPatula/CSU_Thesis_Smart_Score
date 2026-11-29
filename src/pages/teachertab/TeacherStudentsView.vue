@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useDisplay } from 'vuetify'
 import {type Student } from '@/stores/studentsData'
-import { useTeacherStudents } from '@/pages/teachertab/composables/useTeacherStudents'
+import { useTeacherStudents, hasAiAwardedCredit, getPaperReviewCounts } from '@/pages/teachertab/composables/useTeacherStudents'
 import InnerLayoutWrapper from '@/layouts/InnerLayoutWrapper.vue'
 import AnswerPreviewDialog from '@/pages/teachertab/dialogs/AnswerPreviewDialog.vue'
 import {  formatDate } from '@/pages/student/utils/helpers'
@@ -22,6 +22,8 @@ const error = ref<string | null>(null)
 const searchQuery = ref('')
 const selectedAnswerKey = ref<number | null>(null)
 const scoreFilter = ref<string | null>(null)
+const reviewStatusFilter = ref<'pending_review' | 'finalized' | null>(null)
+const aiCreditOnly = ref(false)
 const viewMode = ref<'table' | 'card'>('table')
 
 // Dialog states
@@ -49,6 +51,12 @@ const scoreFilterOptions = [
   { title: 'Not Graded', value: 'not-graded' }
 ]
 
+const reviewStatusOptions = [
+  { title: 'All papers', value: null },
+  { title: 'Pending review', value: 'pending_review' },
+  { title: 'Finalized', value: 'finalized' }
+]
+
 // Computed properties using the composable
 const answerKeyOptions = computed(() => [
   { title: 'All Quizzes', id: null },
@@ -64,6 +72,8 @@ const filteredStudents = computed(() => {
   teacherStudents.setFilters({
     answerKeyId: selectedAnswerKey.value,
     scoreRange: scoreFilter.value as any,
+    reviewStatus: reviewStatusFilter.value,
+    aiAwardedOnly: aiCreditOnly.value,
     searchQuery: searchQuery.value
   })
 
@@ -74,6 +84,8 @@ const filteredStudents = computed(() => {
 const totalStudents = computed(() => teacherStudents.stats.value.totalStudents)
 const totalAnswerKeys = computed(() => teacherStudents.stats.value.totalAnswerKeys)
 const averageScore = computed(() => teacherStudents.stats.value.averageScore)
+const pendingReviewCount = computed(() => teacherStudents.stats.value.pendingReviews)
+const aiAwardedCount = computed(() => teacherStudents.stats.value.aiAwarded)
 
 // Auto switch to card view on mobile, or use manual toggle
 const shouldShowCardView = computed(() => mobile.value || viewMode.value === 'card')
@@ -159,6 +171,14 @@ onMounted(() => {
           <div class="text-h6 font-weight-bold">{{ averageScore.toFixed(1) }}%</div>
           <div class="text-caption text-medium-emphasis">Avg Score</div>
         </v-card>
+        <v-card class="pa-4" min-width="120">
+          <div class="text-h6 font-weight-bold">{{ pendingReviewCount }}</div>
+          <div class="text-caption text-medium-emphasis">Pending review</div>
+        </v-card>
+        <v-card class="pa-4" min-width="120">
+          <div class="text-h6 font-weight-bold">{{ aiAwardedCount }}</div>
+          <div class="text-caption text-medium-emphasis">AI credit</div>
+        </v-card>
       </div>
     </div>
 
@@ -211,6 +231,24 @@ onMounted(() => {
                 clearable
               ></v-select>
             </v-col>
+            <v-col cols="12" md="3">
+              <v-select
+                v-model="reviewStatusFilter"
+                :items="reviewStatusOptions"
+                label="Review status"
+                variant="outlined"
+                density="compact"
+                clearable
+              ></v-select>
+            </v-col>
+            <v-col cols="12" md="2" class="d-flex align-center">
+              <v-checkbox
+                v-model="aiCreditOnly"
+                label="AI awarded credit"
+                density="compact"
+                hide-details
+              ></v-checkbox>
+            </v-col>
             <!-- View Toggle (hidden on mobile) -->
             <v-col v-if="!mobile" cols="12" md="1" class="d-flex align-center justify-end">
               <v-btn-toggle
@@ -260,7 +298,16 @@ onMounted(() => {
                     variant="tonal"
                     class="ms-2"
                   >
-                    Needs review
+                    {{ (item.review_status || 'finalized') === 'pending_review' ? 'Pending review' : 'Needs review' }}
+                  </v-chip>
+                  <v-chip
+                    v-if="hasAiAwardedCredit(item)"
+                    color="info"
+                    size="x-small"
+                    variant="tonal"
+                    class="ms-2"
+                  >
+                    AI credit
                   </v-chip>
                 </div>
                 <div class="text-caption text-medium-emphasis">ID: {{ item.student_id }}</div>
@@ -278,7 +325,10 @@ onMounted(() => {
 
           <!-- Score with Progress -->
           <template #item.score="{ item }">
-            <div v-if="item.score !== null" class="d-flex align-center">
+            <div v-if="(item.review_status || 'finalized') === 'pending_review'" class="text-body-2">
+              {{ getPaperReviewCounts(item).graded }} graded, {{ getPaperReviewCounts(item).pending }} pending
+            </div>
+            <div v-else-if="item.score !== null" class="d-flex align-center">
               <v-progress-circular
                 :model-value="item.score"
                 :color="teacherStudents.getScoreColor(item.score)"
@@ -365,7 +415,16 @@ onMounted(() => {
                         variant="tonal"
                         class="ms-2"
                       >
-                        Needs review
+                        {{ (student.review_status || 'finalized') === 'pending_review' ? 'Pending review' : 'Needs review' }}
+                      </v-chip>
+                      <v-chip
+                        v-if="hasAiAwardedCredit(student)"
+                        color="info"
+                        size="x-small"
+                        variant="tonal"
+                        class="ms-2"
+                      >
+                        AI credit
                       </v-chip>
                     </div>
                     <div class="text-caption text-medium-emphasis">ID: {{ student.student_id }}</div>
@@ -391,7 +450,10 @@ onMounted(() => {
                 <div class="mb-3">
                   <div class="d-flex align-center justify-space-between mb-2">
                     <span class="font-weight-medium">Score</span>
-                    <div v-if="student.score !== null" class="d-flex align-center">
+                    <div v-if="(student.review_status || 'finalized') === 'pending_review'" class="text-body-2">
+                      {{ getPaperReviewCounts(student).graded }} graded, {{ getPaperReviewCounts(student).pending }} pending
+                    </div>
+                    <div v-else-if="student.score !== null" class="d-flex align-center">
                       <v-progress-circular
                         :model-value="student.score"
                         :color="teacherStudents.getScoreColor(student.score)"

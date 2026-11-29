@@ -30,6 +30,9 @@ const answerKeysStore = useAnswerKeysStore()
 const studentsStore = useStudentsStore()
 
 const reviewingQuestion = ref<number | null>(null)
+const finalizing = ref(false)
+const aiCreditOnly = ref(false)
+const reviewNotes = ref<Record<number, string>>({})
 const snackbar = ref(false)
 const snackbarText = ref('')
 const snackbarColor = ref<'success' | 'error'>('success')
@@ -52,26 +55,6 @@ const answerKeyData = computed(() => {
 watch(() => props.modelValue, async (isOpen) => {
   if (isOpen && answerKeysStore.answerKeys.length === 0) {
     await answerKeysStore.fetchAnswerKeys()
-  }
-})
-
-// Performance summary
-const performanceSummary = computed(() => {
-  if (!parsedAnswers.value.length) return null
-
-  const totalQuestions = parsedAnswers.value.length
-  const answeredQuestions = parsedAnswers.value.filter(a => a.selectedAnswer).length
-  const correctAnswers = parsedAnswers.value.filter(a => a.isCorrect).length
-  const incorrectAnswers = parsedAnswers.value.filter(a => !a.isCorrect && a.selectedAnswer).length
-  const unansweredQuestions = totalQuestions - answeredQuestions
-
-  return {
-    totalQuestions,
-    answeredQuestions,
-    correctAnswers,
-    incorrectAnswers,
-    unansweredQuestions,
-    accuracyRate: answeredQuestions > 0 ? (correctAnswers / answeredQuestions * 100) : 0
   }
 })
 
@@ -182,7 +165,12 @@ const parsedAnswers = computed(() => {
         correctAnswer: correctAnswer,
         isCorrect: isCorrect,
         aiExplanation: studentAnswer.aiExplanation,
-        aiConfidence: studentAnswer.aiConfidence
+        aiConfidence: studentAnswer.aiConfidence,
+        aiAutoAccepted: studentAnswer.aiAutoAccepted,
+        aiAutoCredit: studentAnswer.aiAutoCredit,
+        provisionalCredit: studentAnswer.provisionalCredit,
+        reviewedByUserId: studentAnswer.reviewedByUserId,
+        reviewNote: studentAnswer.reviewNote
       }
 
       return result
@@ -194,27 +182,80 @@ const parsedAnswers = computed(() => {
   }
 })
 
-const getRawAnswers = (): any[] => {
-  const answers = props.student?.answers
-  if (Array.isArray(answers)) return answers
-  if (answers && typeof answers === 'object') {
-    if (Array.isArray((answers as any).answers)) return (answers as any).answers
-    return Object.entries(answers).map(([key, value]: [string, any]) => ({
-      questionNumber: parseInt(key.replace(/\D/g, '')) || getQuestionNumber(key),
-      ...value
-    }))
-  }
-  return []
-}
-
-const totalQuestionCount = computed(() => {
-  const answerKeys: any = answerKeyData.value?.answer_keys
-  const questions = Array.isArray(answerKeys)
-    ? answerKeys
-    : answerKeys?.questions ?? answerKeys?.answers
-  if (Array.isArray(questions) && questions.length > 0) return questions.length
-  return parsedAnswers.value.length || 1
+const questionList = computed(() => {
+  const questions = Array.isArray(correctAnswers.value) ? correctAnswers.value : []
+  return questions.map((question: any, index: number) => ({
+    questionNumber: Number(question?.question_number) || index + 1,
+    questionText: String(question?.question_text || ''),
+    correctAnswerText: String(question?.correct_answer || ''),
+    acceptedAnswers: Array.isArray(question?.accepted_answers) ? question.accepted_answers : [],
+    gradingNote: String(question?.grading_note || '')
+  }))
 })
+
+const isPendingAnswer = (answer: any): boolean =>
+  answer?.needsReview === true || answer?.provisionalCredit === true
+
+const questionRows = computed(() => {
+  const storedByQuestion = new Map<number, any>(
+    parsedAnswers.value.map(item => [item.questionNumber, item] as [number, any])
+  )
+
+  const rows = questionList.value.length
+    ? questionList.value.map(question => {
+        const stored = storedByQuestion.get(question.questionNumber)
+        if (stored) {
+          return {
+            ...question,
+            ...stored,
+            correctAnswer: stored.correctAnswer || { correct_answer: question.correctAnswerText },
+            omitted: false,
+            pending: isPendingAnswer(stored)
+          }
+        }
+        return {
+          ...question,
+          selectedAnswer: 'Check original image',
+          isCorrect: false,
+          needsReview: true,
+          provisionalCredit: false,
+          aiExplanation: '',
+          correctAnswer: { correct_answer: question.correctAnswerText },
+          omitted: true,
+          pending: true
+        }
+      })
+    : parsedAnswers.value.map(item => ({
+        ...item,
+        questionText: '',
+        acceptedAnswers: [],
+        gradingNote: '',
+        omitted: false,
+        pending: isPendingAnswer(item)
+      }))
+
+  return [...rows].sort((a: any, b: any) => {
+    if (a.pending !== b.pending) return a.pending ? -1 : 1
+    return Number(a.questionNumber) - Number(b.questionNumber)
+  })
+})
+
+const visibleQuestionRows = computed(() =>
+  aiCreditOnly.value
+    ? questionRows.value.filter((answer: any) =>
+        answer.aiAutoAccepted === true || answer.aiAutoCredit === true || answer.provisionalCredit === true
+      )
+    : questionRows.value
+)
+
+const reviewCounts = computed(() => {
+  const pending = questionRows.value.filter((answer: any) => answer.pending).length
+  return { graded: questionRows.value.length - pending, pending }
+})
+
+const paperPending = computed(() =>
+  (props.student?.review_status || 'finalized') === 'pending_review'
+)
 
 const reviewAnswer = async (answer: any, verdict: 'correct' | 'incorrect') => {
   const student = props.student
@@ -226,46 +267,12 @@ const reviewAnswer = async (answer: any, verdict: 'correct' | 'incorrect') => {
   reviewingQuestion.value = questionNumber
 
   try {
-    const parsedByQuestion = new Map<number, any>(
-      parsedAnswers.value.map(item => [item.questionNumber, item] as [number, any])
+    const { data, error } = await studentsStore.reviewAnswer(
+      student.id,
+      questionNumber,
+      verdict,
+      reviewNotes.value[questionNumber] || ''
     )
-
-    const updatedAnswers = getRawAnswers().map((item, index) => {
-      const qn = Number(item?.questionNumber) || (index + 1)
-      const parsed = parsedByQuestion.get(qn)
-      const isTarget = qn === questionNumber
-      const baseIsCorrect =
-        typeof item?.isCorrect === 'boolean' ? item.isCorrect : !!parsed?.isCorrect
-      const baseNeedsReview =
-        typeof item?.needsReview === 'boolean' ? item.needsReview : !!parsed?.needsReview
-
-      return {
-        ...item,
-        questionNumber: qn,
-        isCorrect: isTarget ? verdict === 'correct' : baseIsCorrect,
-        needsReview: isTarget ? false : baseNeedsReview,
-        ...(isTarget
-          ? {
-              reviewedBy: 'teacher',
-              reviewedAt: new Date().toISOString(),
-              reviewedVerdict: verdict,
-            }
-          : {})
-      }
-    })
-
-    const correctCount = updatedAnswers.filter(item => item.isCorrect === true).length
-    const score = Math.min(
-      100,
-      Math.round((correctCount / totalQuestionCount.value) * 100)
-    )
-    const needsReview = updatedAnswers.some(item => item.needsReview === true)
-
-    const { data, error } = await studentsStore.updateStudent(student.id, {
-      answers: updatedAnswers,
-      score,
-      needs_review: needsReview
-    })
 
     if (error || !data) {
       snackbarText.value = error || 'Unable to save review'
@@ -275,11 +282,55 @@ const reviewAnswer = async (answer: any, verdict: 'correct' | 'incorrect') => {
     }
 
     emit('updated', data as Student)
-    snackbarText.value = verdict === 'correct' ? 'Answer approved' : 'Answer overridden'
+    snackbarText.value = verdict === 'correct' ? 'Answer approved and logged' : 'Answer overridden and logged'
     snackbarColor.value = 'success'
     snackbar.value = true
   } finally {
     reviewingQuestion.value = null
+  }
+}
+
+const finalizePaper = async () => {
+  const student = props.student
+  if (!student?.id) return
+
+  finalizing.value = true
+  try {
+    const { data, error } = await studentsStore.finalizePaper(student.id)
+    if (error || !data) {
+      snackbarText.value = error || 'Unable to finalize paper'
+      snackbarColor.value = 'error'
+      snackbar.value = true
+      return
+    }
+    emit('updated', data as Student)
+    snackbarText.value = 'Paper finalized. Score can now be released.'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+  } finally {
+    finalizing.value = false
+  }
+}
+
+const reopenPaper = async () => {
+  const student = props.student
+  if (!student?.id) return
+
+  finalizing.value = true
+  try {
+    const { data, error } = await studentsStore.reopenPaper(student.id)
+    if (error || !data) {
+      snackbarText.value = error || 'Unable to reopen paper'
+      snackbarColor.value = 'error'
+      snackbar.value = true
+      return
+    }
+    emit('updated', data as Student)
+    snackbarText.value = 'Paper reopened for review.'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+  } finally {
+    finalizing.value = false
   }
 }
 
@@ -386,14 +437,24 @@ const closeDialog = () => {
           <div class="text-h6 d-flex align-center">
             {{ student.fullname }}
             <v-chip
-              v-if="student.needs_review"
+              v-if="paperPending"
               color="warning"
               size="x-small"
               variant="tonal"
               class="ms-2"
               prepend-icon="mdi-alert"
             >
-              Needs review
+              Pending review
+            </v-chip>
+            <v-chip
+              v-else
+              color="success"
+              size="x-small"
+              variant="tonal"
+              class="ms-2"
+              prepend-icon="mdi-check-decagram"
+            >
+              Finalized
             </v-chip>
             <v-chip
               v-if="claimLocked"
@@ -427,8 +488,14 @@ const closeDialog = () => {
           </v-col>
           <v-col cols="12" md="6">
             <v-card variant="outlined" class="pa-3">
-              <div class="text-subtitle-2 text-medium-emphasis mb-2">Score Information</div>
-              <div class="d-flex align-center mb-1">
+              <div class="text-subtitle-2 text-medium-emphasis mb-2">Review Status</div>
+              <div v-if="paperPending" class="text-body-2">
+                <strong>{{ reviewCounts.graded }} graded, {{ reviewCounts.pending }} pending</strong>
+                <div class="text-caption text-medium-emphasis">
+                  Score is hidden until every item is resolved and the paper is finalized.
+                </div>
+              </div>
+              <div v-else class="d-flex align-center mb-1">
                 <strong class="me-2">Score:</strong>
                 <v-chip
                   v-if="student.score !== null"
@@ -449,44 +516,39 @@ const closeDialog = () => {
           </v-col>
         </v-row>
 
-        <!-- Performance Summary -->
-        <div v-if="performanceSummary && correctAnswers" class="mb-4">
+        <div v-if="correctAnswers" class="mb-4">
           <v-card variant="outlined" class="pa-3">
-            <div class="text-subtitle-2 text-medium-emphasis mb-2">Answer Analysis</div>
-            <v-row class="text-center">
-              <v-col cols="3">
-                <div class="text-success text-h6 font-weight-bold">{{ performanceSummary.correctAnswers }}</div>
-                <div class="text-caption">Correct</div>
-              </v-col>
-              <v-col cols="3">
-                <div class="text-error text-h6 font-weight-bold">{{ performanceSummary.incorrectAnswers }}</div>
-                <div class="text-caption">Incorrect</div>
-              </v-col>
-              <v-col cols="3">
-                <div class="text-warning text-h6 font-weight-bold">{{ performanceSummary.unansweredQuestions }}</div>
-                <div class="text-caption">Unanswered</div>
-              </v-col>
-              <v-col cols="3">
-                <div class="text-primary text-h6 font-weight-bold">{{ performanceSummary.accuracyRate.toFixed(1) }}%</div>
-                <div class="text-caption">Accuracy</div>
-              </v-col>
-            </v-row>
+            <div class="text-subtitle-2 text-medium-emphasis mb-2">Review Progress</div>
+            <div class="text-h6 font-weight-bold">
+              {{ reviewCounts.graded }} graded, {{ reviewCounts.pending }} pending
+            </div>
+            <div class="text-caption text-medium-emphasis">
+              {{ questionRows.length }} question rows shown; omitted answers require checking the original image.
+            </div>
           </v-card>
         </div>
 
         <!-- Answers Section -->
-        <div v-if="parsedAnswers && parsedAnswers.length > 0">
-          <div class="d-flex align-center justify-space-between mb-4">
+        <div v-if="questionRows && questionRows.length > 0">
+          <div class="d-flex align-center justify-space-between mb-2">
             <h3 class="text-h6">Student Answers</h3>
             <v-chip size="small" color="primary" variant="outlined">
-              {{ parsedAnswers.length }} Questions
+              {{ visibleQuestionRows.length }} of {{ questionRows.length }} Questions
             </v-chip>
+          </div>
+          <div class="mb-4">
+            <v-checkbox
+              v-model="aiCreditOnly"
+              label="AI awarded credit only"
+              density="compact"
+              hide-details
+            ></v-checkbox>
           </div>
 
           <!-- Answer Cards -->
           <v-row>
             <v-col
-              v-for="(answer, index) in parsedAnswers"
+              v-for="(answer, index) in visibleQuestionRows"
               :key="`question-${answer.questionNumber || index}`"
               cols="12"
               md="6"
@@ -533,11 +595,19 @@ const closeDialog = () => {
                 <v-divider></v-divider>
 
                 <v-card-text class="pa-3">
+                  <div v-if="answer.questionText" class="mb-2">
+                    <div class="text-caption text-medium-emphasis mb-1">Question:</div>
+                    <div class="text-body-2">{{ answer.questionText }}</div>
+                  </div>
+                  <div v-if="answer.gradingNote" class="mb-2">
+                    <div class="text-caption text-medium-emphasis mb-1">Grading rule:</div>
+                    <div class="text-body-2">{{ answer.gradingNote }}</div>
+                  </div>
                   <!-- Selected Answer -->
                   <div class="mb-2">
                     <div class="text-caption text-medium-emphasis mb-1">Student's Answer:</div>
                     <v-chip
-                      :color="answer.selectedAnswer ? (answer.isCorrect ? 'green' : 'red') : 'grey'"
+                      :color="answer.omitted ? 'grey' : (answer.isCorrect ? 'green' : 'red')"
                       size="small"
                       variant="elevated"
                     >
@@ -560,7 +630,25 @@ const closeDialog = () => {
                   <!-- Review status -->
                   <div class="d-flex flex-wrap gap-1 mb-2">
                     <v-chip
-                      v-if="answer.needsReview"
+                      v-if="answer.omitted"
+                      size="x-small"
+                      color="grey"
+                      variant="tonal"
+                      prepend-icon="mdi-image-search"
+                    >
+                      Check original image
+                    </v-chip>
+                    <v-chip
+                      v-else-if="answer.provisionalCredit"
+                      size="x-small"
+                      color="info"
+                      variant="tonal"
+                      prepend-icon="mdi-robot"
+                    >
+                      AI provisional credit
+                    </v-chip>
+                    <v-chip
+                      v-else-if="answer.needsReview"
                       size="x-small"
                       color="warning"
                       variant="tonal"
@@ -604,7 +692,7 @@ const closeDialog = () => {
                       :loading="reviewingQuestion === answer.questionNumber"
                       :disabled="
                         (reviewingQuestion !== null && reviewingQuestion !== answer.questionNumber) ||
-                        (answer.isCorrect && !answer.needsReview)
+                        (answer.isCorrect && !answer.needsReview && !answer.provisionalCredit)
                       "
                       @click="reviewAnswer(answer, 'correct')"
                     >
@@ -618,13 +706,22 @@ const closeDialog = () => {
                       :loading="reviewingQuestion === answer.questionNumber"
                       :disabled="
                         (reviewingQuestion !== null && reviewingQuestion !== answer.questionNumber) ||
-                        (!answer.isCorrect && !answer.needsReview)
+                        (!answer.isCorrect && !answer.needsReview && !answer.provisionalCredit)
                       "
                       @click="reviewAnswer(answer, 'incorrect')"
                     >
                       Override
                     </v-btn>
                   </div>
+
+                  <v-text-field
+                    v-model="reviewNotes[answer.questionNumber]"
+                    label="Review note (logged)"
+                    variant="outlined"
+                    density="compact"
+                    hide-details
+                    class="mb-3"
+                  ></v-text-field>
 
                   <!-- AI Explanation (if available) -->
                   <div
@@ -665,7 +762,7 @@ const closeDialog = () => {
         </div>
 
         <!-- No Answers State -->
-        <div v-else class="text-center py-8">
+        <div v-else-if="questionRows.length === 0" class="text-center py-8">
           <v-icon size="64" color="grey-lighten-1" class="mb-4">mdi-help-circle-outline</v-icon>
           <div class="text-h6 text-medium-emphasis mb-2">No Answers Available</div>
           <div class="text-body-2 text-medium-emphasis">
@@ -679,6 +776,27 @@ const closeDialog = () => {
       <v-card-actions class="pa-4">
         <v-btn color="info" variant="tonal" prepend-icon="mdi-link-variant" @click="openClaimManager">
           Re-link / reset claim
+        </v-btn>
+        <v-btn
+          v-if="paperPending"
+          color="primary"
+          variant="flat"
+          prepend-icon="mdi-check-decagram"
+          :loading="finalizing"
+          :disabled="reviewCounts.pending > 0"
+          @click="finalizePaper"
+        >
+          Finalize paper
+        </v-btn>
+        <v-btn
+          v-else
+          color="warning"
+          variant="tonal"
+          prepend-icon="mdi-restore"
+          :loading="finalizing"
+          @click="reopenPaper"
+        >
+          Reopen review
         </v-btn>
         <v-spacer></v-spacer>
         <v-btn color="error" variant="text" prepend-icon="mdi-delete" @click="confirmDelete = true">

@@ -25,6 +25,7 @@ export interface AnswerKey {
   answer_keys?: any; // JSONB field
   answer_images?: string;
   release_feedback?: boolean;
+  grading_mode?: 'auto' | 'suggest';
   access_code?: string | null;
   requires_access_code?: boolean;
 }

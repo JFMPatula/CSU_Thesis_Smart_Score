@@ -48,6 +48,7 @@ const formData = ref({
   description: '',
   is_active: true,
   release_feedback: false,
+  grading_mode: 'suggest' as 'auto' | 'suggest',
   access_code: generateAccessCode(),
   answer_images: null as string | null,
   answer_keys: null as any // JSONB field for processed answer key data
@@ -530,6 +531,7 @@ const resetForm = () => {
     description: '',
     is_active: true,
     release_feedback: false,
+    grading_mode: 'suggest',
     access_code: generateAccessCode(),
     answer_images: null,
     answer_keys: null
@@ -677,6 +679,7 @@ const handleSubmit = async () => {
       description: formData.value.description,
       is_active: formData.value.is_active,
       release_feedback: formData.value.release_feedback,
+      grading_mode: formData.value.grading_mode,
       access_code: formData.value.access_code.trim() || null,
       answer_images: imageUrl || undefined,
       answer_keys: processedAnswerKeys // Include processed OCR/AI data

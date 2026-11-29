@@ -33,6 +33,8 @@ const isStudent = computed(
 const hasResults = computed(() => results.value.length > 0)
 const isPendingRelease = (result: MyResult) =>
   result.feedback_released === false && result.score == null
+const pendingLabel = (result: MyResult) =>
+  result.review_status === 'pending_review' ? 'Pending instructor review' : 'Pending release'
 
 const loadResults = async () => {
   loading.value = true
@@ -232,8 +234,7 @@ onMounted(async () => {
                 </v-list-item-title>
                 <v-list-item-subtitle>
                   {{ formatDate(result.created_at) }} · ID: {{ result.student_id }}
-                  <span v-if="result.needs_review"> · Needs review</span>
-                  <span v-if="isPendingRelease(result)"> · Pending release</span>
+                  <span v-if="isPendingRelease(result)"> · {{ pendingLabel(result) }}</span>
                 </v-list-item-subtitle>
 
                 <template #append>
@@ -246,7 +247,7 @@ onMounted(async () => {
                     {{ result.score ?? 'N/A' }}%
                   </v-chip>
                   <v-chip v-else color="info" size="small" variant="tonal">
-                    Pending
+                    {{ result.review_status === 'pending_review' ? 'In review' : 'Pending' }}
                   </v-chip>
                   <v-btn icon variant="text" color="primary" class="ml-2">
                     <v-icon>mdi-eye</v-icon>

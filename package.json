@@ -14,6 +14,9 @@
     "lint:check": "eslint .",
     "format": "eslint . --fix",
     "pre-commit-check": "lint-staged",
+    "eval:grading": "node tools/eval-grading.mjs",
+    "demo:seed": "node tools/demo-paper.mjs --seed",
+    "demo:reset": "node tools/demo-paper.mjs --reset",
     "prepare": "husky"
   },
   "dependencies": {

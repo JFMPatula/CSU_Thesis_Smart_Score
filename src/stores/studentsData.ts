@@ -18,6 +18,9 @@ export interface Student {
     user_id?: string | null;
     claim_code_hash?: string | null;
     needs_review?: boolean;
+    review_status?: 'pending_review' | 'finalized';
+    finalized_at?: string | null;
+    finalized_by?: string | null;
     feedback_released?: boolean;
     quiz_title?: string | null;
     quiz_description?: string | null;
@@ -48,6 +51,9 @@ export interface StudentUpdateInput {
     answers?: any | null;
     student_id?: string;
     needs_review?: boolean;
+    review_status?: 'pending_review' | 'finalized';
+    finalized_at?: string | null;
+    finalized_by?: string | null;
 }
 
 /**
@@ -302,6 +308,94 @@ export const useStudentsStore = defineStore('studentsData', () => {
         }
     };
 
+    const reviewAnswer = async (
+        id: number,
+        questionNumber: number,
+        verdict: 'correct' | 'incorrect',
+        note?: string,
+    ) => {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const { data, error: reviewError } = await supabase.rpc('teacher_review_answer', {
+                p_student_id: id,
+                p_question_number: questionNumber,
+                p_verdict: verdict,
+                p_note: note || null,
+            });
+
+            if (reviewError) throw reviewError;
+            if (!data) throw new Error('Unable to save review');
+
+            const updated = data as Student;
+            const index = students.value.findIndex(student => student.id === id);
+            if (index !== -1) students.value[index] = updated;
+            if (currentStudent.value?.id === id) currentStudent.value = updated;
+
+            return { data: updated, error: null };
+        } catch (err) {
+            error.value = err instanceof Error ? err.message : 'Failed to save review';
+            return { data: null, error: error.value };
+        } finally {
+            loading.value = false;
+        }
+    };
+
+    const finalizePaper = async (id: number, note?: string) => {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const { data, error: finalizeError } = await supabase.rpc('teacher_finalize_student_paper', {
+                p_student_id: id,
+                p_note: note || null,
+            });
+
+            if (finalizeError) throw finalizeError;
+            if (!data) throw new Error('Unable to finalize paper');
+
+            const updated = data as Student;
+            const index = students.value.findIndex(student => student.id === id);
+            if (index !== -1) students.value[index] = updated;
+            if (currentStudent.value?.id === id) currentStudent.value = updated;
+
+            return { data: updated, error: null };
+        } catch (err) {
+            error.value = err instanceof Error ? err.message : 'Failed to finalize paper';
+            return { data: null, error: error.value };
+        } finally {
+            loading.value = false;
+        }
+    };
+
+    const reopenPaper = async (id: number, note?: string) => {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const { data, error: reopenError } = await supabase.rpc('teacher_reopen_student_paper', {
+                p_student_id: id,
+                p_note: note || null,
+            });
+
+            if (reopenError) throw reopenError;
+            if (!data) throw new Error('Unable to reopen paper');
+
+            const updated = data as Student;
+            const index = students.value.findIndex(student => student.id === id);
+            if (index !== -1) students.value[index] = updated;
+            if (currentStudent.value?.id === id) currentStudent.value = updated;
+
+            return { data: updated, error: null };
+        } catch (err) {
+            error.value = err instanceof Error ? err.message : 'Failed to reopen paper';
+            return { data: null, error: error.value };
+        } finally {
+            loading.value = false;
+        }
+    };
+
     /**
      * Delete a student
      */
@@ -507,6 +601,9 @@ export const useStudentsStore = defineStore('studentsData', () => {
         fetchStudentById,
         createStudent,
         updateStudent,
+        reviewAnswer,
+        finalizePaper,
+        reopenPaper,
         deleteStudent,
         relinkStudentRecord,
         clearStudentClaim,

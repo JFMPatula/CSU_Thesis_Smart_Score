@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "id": "settlement-dev-01",
+      "split": "rule-dev",
+      "questionNumber": 1,
+      "questionText": "What type of settlement is shown in the diagram?",
+      "correctAnswer": "Town",
+      "acceptedAnswers": ["City"],
+      "gradingNote": "Only Town or City counts. Village is a different settlement type.",
+      "studentAnswer": "Town",
+      "instructorVerdict": "correct"
+    },
+    {
+      "id": "settlement-dev-02",
+      "split": "rule-dev",
+      "questionNumber": 1,
+      "questionText": "What type of settlement is shown in the diagram?",
+      "correctAnswer": "Town",
+      "acceptedAnswers": ["City"],
+      "gradingNote": "Only Town or City counts. Village is a different settlement type.",
+      "studentAnswer": "Village",
+      "instructorVerdict": "incorrect"
+    },
+    {
+      "id": "water-dev-01",
+      "split": "rule-dev",
+      "questionNumber": 2,
+      "questionText": "Which process changes liquid water into vapour?",
+      "correctAnswer": "Evaporation",
+      "acceptedAnswers": ["Vaporisation"],
+      "gradingNote": "Evaporation only. Condensation is the reverse process.",
+      "studentAnswer": "Evaporation",
+      "instructorVerdict": "correct"
+    },
+    {
+      "id": "water-dev-02",
+      "split": "rule-dev",
+      "questionNumber": 2,
+      "questionText": "Which process changes liquid water into vapour?",
+      "correctAnswer": "Evaporation",
+      "acceptedAnswers": ["Vaporisation"],
+      "gradingNote": "Evaporation only. Condensation is the reverse process.",
+      "studentAnswer": "Condensation",
+      "instructorVerdict": "incorrect"
+    },
+    {
+      "id": "settlement-holdout-01",
+      "split": "holdout",
+      "questionNumber": 1,
+      "questionText": "What type of settlement is shown in the diagram?",
+      "correctAnswer": "Town",
+      "studentAnswer": "Village",
+      "instructorVerdict": "incorrect"
+    },
+    {
+      "id": "settlement-holdout-02",
+      "split": "holdout",
+      "questionNumber": 1,
+      "questionText": "What type of settlement is shown in the diagram?",
+      "correctAnswer": "Town",
+      "studentAnswer": "City",
+      "instructorVerdict": "correct"
+    },
+    {
+      "id": "water-holdout-01",
+      "split": "holdout",
+      "questionNumber": 2,
+      "questionText": "Which process changes liquid water into vapour?",
+      "correctAnswer": "Evaporation",
+      "studentAnswer": "Condensation",
+      "instructorVerdict": "incorrect"
+    },
+    {
+      "id": "water-holdout-02",
+      "split": "holdout",
+      "questionNumber": 2,
+      "questionText": "Which process changes liquid water into vapour?",
+      "correctAnswer": "Evaporation",
+      "studentAnswer": "Vaporisation",
+      "instructorVerdict": "correct"
+    }
+  ]
+}

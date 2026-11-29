@@ -14,6 +14,8 @@ interface AnswerKeyData {
     answer_type: 'multiple_choice' | 'true_false' | 'fill_blank' | 'essay' | 'matching';
     options?: string[];
     points?: number;
+    accepted_answers?: string[];
+    grading_note?: string;
   }>;
   metadata?: {
     total_questions: number;
@@ -330,7 +332,9 @@ Return a JSON object with the following structure:
       "correct_answer": "A",
       "answer_type": "multiple_choice",
       "options": ["Option A", "Option B", "Option C", "Option D"],
-      "points": 1
+      "points": 1,
+      "accepted_answers": [],
+      "grading_note": ""
     }
   ],
   "metadata": {
@@ -347,6 +351,7 @@ Guidelines:
 - Determine answer types: multiple_choice, true_false, fill_blank, essay, matching
 - Look for patterns like "1. A", "Question 1: B", "1) True", etc.
 - Include question text if present
+- Leave accepted_answers and grading_note empty unless they are explicitly visible; teachers add grading rules later
 - For multiple choice, extract all available options if listed
 - Handle handwriting and OCR-style inconsistencies gracefully
 - Count total questions based on parsed content
@@ -375,7 +380,9 @@ Please analyze this text and extract the answer key information. Return a JSON o
       "correct_answer": "A",
       "answer_type": "multiple_choice",
       "options": ["Option A", "Option B", "Option C", "Option D"],
-      "points": 1
+      "points": 1,
+      "accepted_answers": [],
+      "grading_note": ""
     }
   ],
   "metadata": {
@@ -392,6 +399,7 @@ Guidelines:
 - Determine answer types: multiple_choice, true_false, fill_blank, essay, matching
 - Look for patterns like "1. A", "Question 1: B", "1) True", etc.
 - Include question text if present in the OCR text
+- Leave accepted_answers and grading_note empty unless they are explicitly visible; teachers add grading rules later
 - For multiple choice, extract all available options if listed
 - Handle OCR errors and inconsistencies gracefully
 - Look for headers, titles, or labels that indicate this is an answer key
@@ -527,7 +535,11 @@ Guidelines:
         correct_answer: q.correct_answer || '',
         answer_type: this.validateAnswerType(q.answer_type),
         options: Array.isArray(q.options) ? q.options : [],
-        points: typeof q.points === 'number' ? q.points : 1
+        points: typeof q.points === 'number' ? q.points : 1,
+        accepted_answers: Array.isArray(q.accepted_answers)
+          ? q.accepted_answers.map((value: unknown) => String(value).trim()).filter(Boolean)
+          : [],
+        grading_note: typeof q.grading_note === 'string' ? q.grading_note.trim() : ''
       }));
     }
 
