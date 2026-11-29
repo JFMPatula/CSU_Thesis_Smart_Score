@@ -5,7 +5,7 @@ export default async function handler(req: any, res: any) {
     res.status(405).json({ error: 'Method not allowed' })
     return
   }
-  if (!(await applyDurableRateLimit(req, res, 30, 60_000, 'verify-access-code'))) return
+  if (!(await applyDurableRateLimit(req, res, 300, 60_000, 'verify-access-code'))) return
 
   const admin = getAdminClient()
   if (!admin) {
@@ -21,6 +21,7 @@ export default async function handler(req: any, res: any) {
     res.status(400).json({ error: 'A valid quiz ID is required' })
     return
   }
+  if (!(await applyDurableRateLimit(req, res, 300, 10 * 60_000, `verify-access-code:${quizId}`))) return
   if (!accessCode) {
     res.status(400).json({ valid: false, error: 'Access code is required' })
     return
@@ -37,18 +38,11 @@ export default async function handler(req: any, res: any) {
     res.status(503).json({ error: 'Verification temporarily unavailable' })
     return
   }
-  if (!quiz || !quiz.is_active) {
-    res.status(404).json({ valid: false, error: 'Quiz not found or inactive' })
-    return
-  }
 
-  const requiredAccessCode = typeof quiz.access_code === 'string' ? quiz.access_code.trim() : ''
-  if (!requiredAccessCode) {
-    res.status(200).json({ valid: true })
-    return
-  }
+  const requiredAccessCode =
+    quiz && quiz.is_active && typeof quiz.access_code === 'string' ? quiz.access_code.trim() : ''
+  const valid = !!requiredAccessCode && accessCode.toLowerCase() === requiredAccessCode.toLowerCase()
 
-  const valid = accessCode.toLowerCase() === requiredAccessCode.toLowerCase()
   if (!valid) {
     res.status(403).json({ valid: false, error: 'Invalid access code' })
     return
