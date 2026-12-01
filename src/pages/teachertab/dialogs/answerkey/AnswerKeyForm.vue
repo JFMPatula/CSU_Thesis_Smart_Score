@@ -51,20 +51,14 @@
         </v-col>
 
         <v-col cols="12">
-          <v-select
-            :model-value="formData.grading_mode"
-            @update:model-value="updateField('grading_mode', $event || 'suggest')"
-            label="AI grading mode"
-            :items="[
-              { title: 'Suggest only (instructor confirms AI credit)', value: 'suggest' },
-              { title: 'Auto-apply AI verdicts unless flagged for review', value: 'auto' }
-            ]"
-            item-title="title"
-            item-value="value"
-            variant="outlined"
-            hint="Suggest only keeps every AI-graded paper pending until an instructor reviews and finalizes it."
-            persistent-hint
-          />
+          <v-alert
+            type="info"
+            variant="tonal"
+            density="comfortable"
+            icon="mdi-robot-outline"
+          >
+            AI grading mode: <strong>Suggest only</strong>. AI verdicts are suggestions; instructors confirm credit and review flagged answers before finalizing.
+          </v-alert>
         </v-col>
 
         <!-- Access code -->

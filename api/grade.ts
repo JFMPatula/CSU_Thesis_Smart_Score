@@ -19,7 +19,6 @@ const MAX_ANSWERS = 200
 const MAX_NOTE_CHARS = 500
 
 type AiVerdict = 'correct' | 'incorrect' | 'review'
-type GradingMode = 'auto' | 'suggest'
 type GradedBy = 'choice' | 'exact' | 'ai' | 'ai-suggest' | 'review'
 
 interface AiResult {
@@ -98,10 +97,6 @@ function normalizeAcceptedAnswers(value: unknown): string[] {
       .filter((item) => item.length > 0)
   }
   return []
-}
-
-function gradingModeOf(value: unknown): GradingMode {
-  return value === 'auto' ? 'auto' : 'suggest'
 }
 
 function deduplicateAnswers(answers: any[]): any[] {
@@ -311,7 +306,7 @@ export default async function handler(req: any, res: any) {
 
   const { data: answerKey, error: akError } = await admin
     .from('answer_keys')
-    .select('id, title, answer_keys, answer_images, created_by, is_active, access_code, release_feedback, grading_mode')
+    .select('id, title, answer_keys, answer_images, created_by, is_active, access_code, release_feedback')
     .eq('id', quizId)
     .single()
 
@@ -343,7 +338,6 @@ export default async function handler(req: any, res: any) {
     return
   }
 
-  const gradingMode = gradingModeOf(answerKey.grading_mode)
   const submittedByQuestion = new Map(submitted.map((answer) => [answer.questionNumber, answer]))
 
   const draftRows: DraftRow[] = keyQuestions.map((question) => {
@@ -381,8 +375,8 @@ export default async function handler(req: any, res: any) {
     let isCorrect = false
     let needsReview = false
     let provisionalCredit = false
-    let aiAutoAccepted = false
-    let aiAutoCredit = false
+    const aiAutoAccepted = false
+    const aiAutoCredit = false
     let aiAwardedCredit = false
     let gradedBy: GradedBy = 'review'
     let explanation = ''
@@ -399,19 +393,10 @@ export default async function handler(req: any, res: any) {
       explanation = ai?.explanation || ''
       aiVerdict = ai?.verdict
       aiAwardedCredit = ai?.verdict === 'correct'
-      const decided = !!ai && ai.verdict !== 'review'
-
-      if (gradingMode === 'auto' && decided) {
-        isCorrect = ai!.verdict === 'correct'
-        needsReview = false
-        aiAutoAccepted = true
-        aiAutoCredit = isCorrect
-        gradedBy = 'ai'
-        explanation = explanation || 'AI graded this answer under instructor rules.'
-      } else if (gradingMode === 'suggest' && decided && ai!.verdict === 'incorrect') {
-        needsReview = false
+      if (ai?.verdict === 'incorrect') {
+        needsReview = true
         gradedBy = 'ai-suggest'
-        explanation = explanation || 'AI marked this answer incorrect.'
+        explanation = explanation || 'AI marked this answer incorrect - awaiting instructor confirmation.'
       } else {
         needsReview = true
         isCorrect = ai?.verdict === 'correct'

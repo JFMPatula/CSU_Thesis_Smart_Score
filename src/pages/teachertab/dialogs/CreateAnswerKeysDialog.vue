@@ -679,7 +679,7 @@ const handleSubmit = async () => {
       description: formData.value.description,
       is_active: formData.value.is_active,
       release_feedback: formData.value.release_feedback,
-      grading_mode: formData.value.grading_mode,
+      grading_mode: 'suggest' as const,
       access_code: formData.value.access_code.trim() || null,
       answer_images: imageUrl || undefined,
       answer_keys: processedAnswerKeys // Include processed OCR/AI data

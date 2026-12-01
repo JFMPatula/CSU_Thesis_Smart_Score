@@ -250,7 +250,7 @@ const loadAnswerKeyData = () => {
       description: selectedAnswerKey.value.description || '',
       is_active: selectedAnswerKey.value.is_active,
       release_feedback: selectedAnswerKey.value.release_feedback === true,
-      grading_mode: selectedAnswerKey.value.grading_mode || 'suggest',
+      grading_mode: 'suggest',
       access_code: selectedAnswerKey.value.access_code || '',
       answer_keys: normalizeAnswerKeyData(selectedAnswerKey.value.answer_keys),
       answer_images: selectedAnswerKey.value.answer_images || null
@@ -295,7 +295,7 @@ const handleSubmit = async () => {
       description: formData.value.description,
       is_active: formData.value.is_active,
       release_feedback: formData.value.release_feedback,
-      grading_mode: formData.value.grading_mode,
+      grading_mode: 'suggest' as const,
       access_code: formData.value.access_code.trim() || null,
       answer_keys: normalizeAnswerKeyData(formData.value.answer_keys),
       answer_images: imageUrl || undefined
@@ -392,19 +392,14 @@ watch(isOpen, (newVal) => {
             </v-col>
 
             <v-col cols="12">
-              <v-select
-                v-model="formData.grading_mode"
-                label="AI grading mode"
-                :items="[
-                  { title: 'Suggest only (instructor confirms AI credit)', value: 'suggest' },
-                  { title: 'Auto-apply AI verdicts unless flagged for review', value: 'auto' }
-                ]"
-                item-title="title"
-                item-value="value"
-                variant="outlined"
-                hint="Suggest only keeps every AI-graded paper pending until an instructor reviews and finalizes it."
-                persistent-hint
-              />
+              <v-alert
+                type="info"
+                variant="tonal"
+                density="comfortable"
+                icon="mdi-robot-outline"
+              >
+                AI grading mode: <strong>Suggest only</strong>. AI verdicts are suggestions; instructors confirm credit and review flagged answers before finalizing.
+              </v-alert>
             </v-col>
 
             <!-- Access code -->
