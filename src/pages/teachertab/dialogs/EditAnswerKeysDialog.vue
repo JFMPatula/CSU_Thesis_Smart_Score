@@ -148,6 +148,22 @@ const handleFileSelect = (event: Event) => {
   }
 }
 
+const normalizeAnswerKeyData = (value: any) => {
+  if (!value || typeof value !== 'object' || !Array.isArray(value.questions)) return value
+  return {
+    ...value,
+    questions: value.questions.map((question: any) => ({
+      ...question,
+      accepted_answers: Array.isArray(question.accepted_answers)
+        ? question.accepted_answers
+        : question.acceptedAnswers
+          ? String(question.acceptedAnswers).split(',').map((item: string) => item.trim()).filter(Boolean)
+          : [],
+      grading_note: question.grading_note ?? question.gradingNote ?? '',
+    })),
+  }
+}
+
 const handleFileProcess = async (file: File) => {
   if (!validateFile(file)) return
 
@@ -168,7 +184,7 @@ const handleFileProcess = async (file: File) => {
 
     if (result.answerKeyData) {
       // Update the answer_keys field with the processed data
-      formData.value.answer_keys = result.answerKeyData
+      formData.value.answer_keys = normalizeAnswerKeyData(result.answerKeyData)
       console.log('Successfully processed image and extracted answer key data:', result.answerKeyData)
     }
 
@@ -196,7 +212,7 @@ const handleAnswerKeyUpload = (event: Event) => {
     reader.onload = (e) => {
       try {
         const content = e.target?.result as string
-        formData.value.answer_keys = JSON.parse(content)
+        formData.value.answer_keys = normalizeAnswerKeyData(JSON.parse(content))
       } catch (error) {
         console.error('Error parsing answer key file:', error)
       }
@@ -236,7 +252,7 @@ const loadAnswerKeyData = () => {
       release_feedback: selectedAnswerKey.value.release_feedback === true,
       grading_mode: selectedAnswerKey.value.grading_mode || 'suggest',
       access_code: selectedAnswerKey.value.access_code || '',
-      answer_keys: selectedAnswerKey.value.answer_keys,
+      answer_keys: normalizeAnswerKeyData(selectedAnswerKey.value.answer_keys),
       answer_images: selectedAnswerKey.value.answer_images || null
     }
 
@@ -281,7 +297,7 @@ const handleSubmit = async () => {
       release_feedback: formData.value.release_feedback,
       grading_mode: formData.value.grading_mode,
       access_code: formData.value.access_code.trim() || null,
-      answer_keys: formData.value.answer_keys,
+      answer_keys: normalizeAnswerKeyData(formData.value.answer_keys),
       answer_images: imageUrl || undefined
     }
 
@@ -381,7 +397,7 @@ watch(isOpen, (newVal) => {
                 label="AI grading mode"
                 :items="[
                   { title: 'Suggest only (instructor confirms AI credit)', value: 'suggest' },
-                  { title: 'Auto-accept high-confidence AI verdicts', value: 'auto' }
+                  { title: 'Auto-apply AI verdicts unless flagged for review', value: 'auto' }
                 ]"
                 item-title="title"
                 item-value="value"
@@ -543,6 +559,64 @@ watch(isOpen, (newVal) => {
                   </div>
                 </v-card>
               </div>
+
+              <v-card
+                v-if="formData.answer_keys?.questions?.length"
+                variant="outlined"
+                class="mt-4"
+              >
+                <v-card-title class="text-subtitle-2">Question grading rules</v-card-title>
+                <v-card-text>
+                  <v-expansion-panels multiple variant="inset">
+                    <v-expansion-panel
+                      v-for="(question, index) in formData.answer_keys.questions"
+                      :key="question.question_number ?? index"
+                    >
+                      <v-expansion-panel-title>
+                        Question {{ question.question_number ?? (Number(index) + 1) }}: {{ question.correct_answer || 'No answer' }}
+                      </v-expansion-panel-title>
+                      <v-expansion-panel-text>
+                        <v-text-field
+                          v-model="question.question_text"
+                          label="Question text"
+                          variant="outlined"
+                          density="compact"
+                          class="mb-3"
+                        />
+                        <v-text-field
+                          v-model="question.correct_answer"
+                          label="Correct answer"
+                          variant="outlined"
+                          density="compact"
+                          class="mb-3"
+                        />
+                        <v-combobox
+                          v-model="question.accepted_answers"
+                          label="Accepted answers"
+                          hint="Press Enter or comma to add an equivalent answer"
+                          persistent-hint
+                          multiple
+                          chips
+                          closable-chips
+                          :delimiters="[',']"
+                          variant="outlined"
+                          density="compact"
+                          class="mb-3"
+                        />
+                        <v-textarea
+                          v-model="question.grading_note"
+                          label="Grading note"
+                          hint="Instructor rule that overrides synonym tolerance"
+                          persistent-hint
+                          variant="outlined"
+                          density="compact"
+                          rows="2"
+                        />
+                      </v-expansion-panel-text>
+                    </v-expansion-panel>
+                  </v-expansion-panels>
+                </v-card-text>
+              </v-card>
             </v-col>
 
 

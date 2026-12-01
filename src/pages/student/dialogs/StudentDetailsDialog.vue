@@ -57,7 +57,6 @@ const getAIComparison = (_questionNumber: string | number, answerObj?: any) => {
   if (answerObj && typeof answerObj.aiExplanation === 'string') {
     return {
       areEquivalent: !!answerObj.isCorrect,
-      confidence: typeof answerObj.aiConfidence === 'number' ? answerObj.aiConfidence : undefined,
       explanation: answerObj.aiExplanation
     };
   }
@@ -236,14 +235,6 @@ const handleClose = () => {
                         >
                           <v-icon size="x-small" class="mr-1">mdi-robot</v-icon>
                           {{ getAIComparison(getQuestionNumber(questionKey), answer)?.explanation }}
-                          <v-chip
-                            v-if="getAIComparison(getQuestionNumber(questionKey), answer)?.confidence !== undefined"
-                            size="x-small"
-                            variant="text"
-                            class="ml-2"
-                          >
-                            Confidence: {{ Math.round((getAIComparison(getQuestionNumber(questionKey), answer)?.confidence || 0) * 100) }}%
-                          </v-chip>
                         </div>
                       </div>
                     </v-list-item-title>
@@ -304,14 +295,6 @@ const handleClose = () => {
                         >
                           <v-icon size="x-small" class="mr-1">mdi-robot</v-icon>
                           {{ getAIComparison(answer?.questionNumber || index + 1, answer)?.explanation }}
-                          <v-chip
-                            v-if="getAIComparison(answer?.questionNumber || index + 1, answer)?.confidence !== undefined"
-                            size="x-small"
-                            variant="text"
-                            class="ml-2"
-                          >
-                            Confidence: {{ Math.round((getAIComparison(answer?.questionNumber || index + 1, answer)?.confidence || 0) * 100) }}%
-                          </v-chip>
                         </div>
                       </div>
                     </v-list-item-title>

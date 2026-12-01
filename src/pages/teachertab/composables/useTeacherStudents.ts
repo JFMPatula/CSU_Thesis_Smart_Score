@@ -21,6 +21,7 @@ export interface TeacherStudentsStats {
   totalAnswerKeys: number
   gradedStudents: number
   pendingReviews: number
+  cleanPendingReviews: number
   aiAwarded: number
   averageScore: number
   highestScore: number
@@ -30,19 +31,27 @@ export interface TeacherStudentsStats {
 
 export const hasAiAwardedCredit = (student: Student): boolean => {
   const answers = Array.isArray(student.answers) ? student.answers : []
-  return answers.some((answer: any) =>
-    answer?.aiAutoAccepted === true ||
-    answer?.aiAutoCredit === true ||
-    answer?.provisionalCredit === true
-  )
+  return answers.some((answer: any) => answer?.aiAwardedCredit === true)
 }
 
 export const getPaperReviewCounts = (student: Student): { graded: number; pending: number } => {
   const answers = Array.isArray(student.answers) ? student.answers : []
   const pending = answers.filter((answer: any) =>
-    answer?.needsReview === true || answer?.provisionalCredit === true
+    answer?.needsReview === true ||
+    answer?.provisionalCredit === true ||
+    answer?.missing === true
   ).length
   return { graded: answers.length - pending, pending }
+}
+
+export const isCleanPendingPaper = (student: Student): boolean => {
+  if ((student.review_status || 'finalized') !== 'pending_review') return false
+  const answers = Array.isArray(student.answers) ? student.answers : []
+  return answers.length > 0 && answers.every((answer: any) =>
+    answer?.needsReview !== true &&
+    answer?.provisionalCredit !== true &&
+    answer?.missing !== true
+  )
 }
 
 export const useTeacherStudents = () => {
@@ -161,6 +170,7 @@ export const useTeacherStudents = () => {
       totalAnswerKeys: userAnswerKeys.value.length,
       gradedStudents: validScores.length,
       pendingReviews: students.filter(student => (student.review_status || 'finalized') === 'pending_review').length,
+      cleanPendingReviews: students.filter(isCleanPendingPaper).length,
       aiAwarded: students.filter(hasAiAwardedCredit).length,
       averageScore: validScores.length > 0
         ? validScores.reduce((sum, score) => sum + score, 0) / validScores.length

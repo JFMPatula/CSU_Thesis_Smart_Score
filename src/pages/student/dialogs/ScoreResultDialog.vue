@@ -27,7 +27,6 @@ interface Props {
       correctAnswer: string;
       isCorrect: boolean;
       points: number;
-      confidence?: number;
       explanation?: string;
     }>;
     checkingTimeMs?: number;
@@ -353,14 +352,6 @@ const handleClose = () => {
                     >
                       <v-icon size="x-small" class="mr-1">mdi-robot</v-icon>
                       {{ comparison.explanation }}
-                      <v-chip
-                        v-if="comparison.confidence !== undefined"
-                        size="x-small"
-                        variant="text"
-                        class="ml-2"
-                      >
-                        Confidence: {{ Math.round(comparison.confidence * 100) }}%
-                      </v-chip>
                     </div>
                   </div>
                 </v-list-item-title>

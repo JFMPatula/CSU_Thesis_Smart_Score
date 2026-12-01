@@ -57,7 +57,7 @@
             label="AI grading mode"
             :items="[
               { title: 'Suggest only (instructor confirms AI credit)', value: 'suggest' },
-              { title: 'Auto-accept high-confidence AI verdicts', value: 'auto' }
+              { title: 'Auto-apply AI verdicts unless flagged for review', value: 'auto' }
             ]"
             item-title="title"
             item-value="value"

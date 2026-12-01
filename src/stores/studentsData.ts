@@ -342,6 +342,55 @@ export const useStudentsStore = defineStore('studentsData', () => {
         }
     };
 
+    const confirmAiIncorrect = async (id: number, note?: string) => {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const { data, error: confirmError } = await supabase.rpc('teacher_confirm_ai_incorrect', {
+                p_student_id: id,
+                p_note: note || null,
+            });
+
+            if (confirmError) throw confirmError;
+            if (!data) throw new Error('Unable to confirm AI-incorrect answers');
+
+            const updated = data as Student;
+            const index = students.value.findIndex(student => student.id === id);
+            if (index !== -1) students.value[index] = updated;
+            if (currentStudent.value?.id === id) currentStudent.value = updated;
+
+            return { data: updated, error: null };
+        } catch (err) {
+            error.value = err instanceof Error ? err.message : 'Failed to confirm AI-incorrect answers';
+            return { data: null, error: error.value };
+        } finally {
+            loading.value = false;
+        }
+    };
+
+    const finalizeCleanPapers = async (answerKeyId?: number | null, note?: string) => {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const { data, error: finalizeError } = await supabase.rpc('teacher_finalize_clean_papers', {
+                p_answer_key_id: answerKeyId ?? null,
+                p_note: note || null,
+            });
+
+            if (finalizeError) throw finalizeError;
+            await fetchStudents();
+
+            return { data, error: null };
+        } catch (err) {
+            error.value = err instanceof Error ? err.message : 'Failed to finalize clean papers';
+            return { data: null, error: error.value };
+        } finally {
+            loading.value = false;
+        }
+    };
+
     const finalizePaper = async (id: number, note?: string) => {
         loading.value = true;
         error.value = null;
@@ -602,6 +651,8 @@ export const useStudentsStore = defineStore('studentsData', () => {
         createStudent,
         updateStudent,
         reviewAnswer,
+        confirmAiIncorrect,
+        finalizeCleanPapers,
         finalizePaper,
         reopenPaper,
         deleteStudent,

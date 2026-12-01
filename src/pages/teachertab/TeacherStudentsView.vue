@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useDisplay } from 'vuetify'
-import {type Student } from '@/stores/studentsData'
+import { useStudentsStore, type Student } from '@/stores/studentsData'
 import { useTeacherStudents, hasAiAwardedCredit, getPaperReviewCounts } from '@/pages/teachertab/composables/useTeacherStudents'
 import InnerLayoutWrapper from '@/layouts/InnerLayoutWrapper.vue'
 import AnswerPreviewDialog from '@/pages/teachertab/dialogs/AnswerPreviewDialog.vue'
@@ -15,10 +15,15 @@ const { mobile } = useDisplay()
 
 // Teacher students composable
 const teacherStudents = useTeacherStudents()
+const studentsStore = useStudentsStore()
 
 // State
 const loading = ref(false)
 const error = ref<string | null>(null)
+const bulkFinalizing = ref(false)
+const snackbar = ref(false)
+const snackbarText = ref('')
+const snackbarColor = ref<'success' | 'error'>('success')
 const searchQuery = ref('')
 const selectedAnswerKey = ref<number | null>(null)
 const scoreFilter = ref<string | null>(null)
@@ -85,6 +90,7 @@ const totalStudents = computed(() => teacherStudents.stats.value.totalStudents)
 const totalAnswerKeys = computed(() => teacherStudents.stats.value.totalAnswerKeys)
 const averageScore = computed(() => teacherStudents.stats.value.averageScore)
 const pendingReviewCount = computed(() => teacherStudents.stats.value.pendingReviews)
+const cleanPendingCount = computed(() => teacherStudents.stats.value.cleanPendingReviews)
 const aiAwardedCount = computed(() => teacherStudents.stats.value.aiAwarded)
 
 // Auto switch to card view on mobile, or use manual toggle
@@ -102,6 +108,27 @@ const fetchData = async () => {
     error.value = err instanceof Error ? err.message : 'Failed to load data'
   } finally {
     loading.value = false
+  }
+}
+
+const finalizeCleanPapers = async () => {
+  bulkFinalizing.value = true
+  try {
+    const { data, error: finalizeError } = await studentsStore.finalizeCleanPapers(selectedAnswerKey.value)
+    if (finalizeError) {
+      snackbarText.value = finalizeError
+      snackbarColor.value = 'error'
+      snackbar.value = true
+      return
+    }
+
+    const finalizedCount = Number((data as any)?.finalizedCount || 0)
+    const skippedCount = Number((data as any)?.skippedCount || 0)
+    snackbarText.value = `Finalized ${finalizedCount} clean paper(s); skipped ${skippedCount}.`
+    snackbarColor.value = 'success'
+    snackbar.value = true
+  } finally {
+    bulkFinalizing.value = false
   }
 }
 
@@ -195,6 +222,18 @@ onMounted(() => {
 
     <!-- Main Content -->
     <div v-if="!loading && !error">
+      <v-btn
+        color="primary"
+        variant="tonal"
+        prepend-icon="mdi-check-decagram"
+        class="mb-4"
+        :loading="bulkFinalizing"
+        :disabled="cleanPendingCount === 0"
+        @click="finalizeCleanPapers"
+      >
+        Finalize all clean papers ({{ cleanPendingCount }})
+      </v-btn>
+
       <!-- Filter and Search Controls -->
       <v-card class="mb-4">
         <v-card-text>
@@ -524,6 +563,10 @@ onMounted(() => {
       @updated="handleStudentUpdated"
       @deleted="handleStudentDeleted"
     />
+
+    <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="3000">
+      {{ snackbarText }}
+    </v-snackbar>
         </div>
       </v-container>
     </template>

@@ -30,6 +30,7 @@ const answerKeysStore = useAnswerKeysStore()
 const studentsStore = useStudentsStore()
 
 const reviewingQuestion = ref<number | null>(null)
+const confirmingAiIncorrect = ref(false)
 const finalizing = ref(false)
 const aiCreditOnly = ref(false)
 const reviewNotes = ref<Record<number, string>>({})
@@ -64,10 +65,10 @@ const getQuestionNumber = (key: string): number => {
 }
 
 const getAIComparison = (_questionNumber: number, answerObj?: any) => {
+  if (answerObj?.reviewedVerdict) return undefined
   if (answerObj && typeof answerObj.aiExplanation === 'string') {
     return {
       areEquivalent: !!answerObj.isCorrect,
-      confidence: typeof answerObj.aiConfidence === 'number' ? answerObj.aiConfidence : undefined,
       explanation: answerObj.aiExplanation
     }
   }
@@ -165,7 +166,6 @@ const parsedAnswers = computed(() => {
         correctAnswer: correctAnswer,
         isCorrect: isCorrect,
         aiExplanation: studentAnswer.aiExplanation,
-        aiConfidence: studentAnswer.aiConfidence,
         aiAutoAccepted: studentAnswer.aiAutoAccepted,
         aiAutoCredit: studentAnswer.aiAutoCredit,
         provisionalCredit: studentAnswer.provisionalCredit,
@@ -194,7 +194,9 @@ const questionList = computed(() => {
 })
 
 const isPendingAnswer = (answer: any): boolean =>
-  answer?.needsReview === true || answer?.provisionalCredit === true
+  answer?.needsReview === true ||
+  answer?.provisionalCredit === true ||
+  answer?.missing === true
 
 const questionRows = computed(() => {
   const storedByQuestion = new Map<number, any>(
@@ -242,9 +244,7 @@ const questionRows = computed(() => {
 
 const visibleQuestionRows = computed(() =>
   aiCreditOnly.value
-    ? questionRows.value.filter((answer: any) =>
-        answer.aiAutoAccepted === true || answer.aiAutoCredit === true || answer.provisionalCredit === true
-      )
+    ? questionRows.value.filter((answer: any) => answer.aiAwardedCredit === true)
     : questionRows.value
 )
 
@@ -287,6 +287,38 @@ const reviewAnswer = async (answer: any, verdict: 'correct' | 'incorrect') => {
     snackbar.value = true
   } finally {
     reviewingQuestion.value = null
+  }
+}
+
+const aiIncorrectRows = computed(() =>
+  questionRows.value.filter((answer: any) =>
+    answer.aiVerdict === 'incorrect' &&
+    answer.needsReview === true &&
+    !answer.reviewedVerdict &&
+    answer.aiAwardedCredit !== true
+  )
+)
+
+const confirmAllAiIncorrect = async () => {
+  const student = props.student
+  if (!student?.id || aiIncorrectRows.value.length === 0) return
+
+  confirmingAiIncorrect.value = true
+  try {
+    const { data, error } = await studentsStore.confirmAiIncorrect(student.id)
+    if (error || !data) {
+      snackbarText.value = error || 'Unable to confirm AI-incorrect answers'
+      snackbarColor.value = 'error'
+      snackbar.value = true
+      return
+    }
+
+    emit('updated', data as Student)
+    snackbarText.value = 'AI-incorrect answers confirmed and logged'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+  } finally {
+    confirmingAiIncorrect.value = false
   }
 }
 
@@ -536,6 +568,17 @@ const closeDialog = () => {
               {{ visibleQuestionRows.length }} of {{ questionRows.length }} Questions
             </v-chip>
           </div>
+          <v-btn
+            v-if="paperPending && aiIncorrectRows.length > 0"
+            color="warning"
+            variant="tonal"
+            prepend-icon="mdi-check-all"
+            class="mb-4"
+            :loading="confirmingAiIncorrect"
+            @click="confirmAllAiIncorrect"
+          >
+            Confirm all AI-incorrect ({{ aiIncorrectRows.length }})
+          </v-btn>
           <div class="mb-4">
             <v-checkbox
               v-model="aiCreditOnly"
@@ -630,13 +673,22 @@ const closeDialog = () => {
                   <!-- Review status -->
                   <div class="d-flex flex-wrap gap-1 mb-2">
                     <v-chip
-                      v-if="answer.omitted"
+                      v-if="answer.missing || answer.omitted"
                       size="x-small"
                       color="grey"
                       variant="tonal"
                       prepend-icon="mdi-image-search"
                     >
                       Check original image
+                    </v-chip>
+                    <v-chip
+                      v-else-if="answer.aiAwardedCredit"
+                      size="x-small"
+                      color="info"
+                      variant="tonal"
+                      prepend-icon="mdi-robot"
+                    >
+                      AI credited this answer
                     </v-chip>
                     <v-chip
                       v-else-if="answer.provisionalCredit"
@@ -730,14 +782,6 @@ const closeDialog = () => {
                   >
                     <v-icon size="x-small" class="mr-1">mdi-robot</v-icon>
                     {{ getAIComparison(answer.questionNumber, answer)?.explanation }}
-                    <v-chip
-                      v-if="getAIComparison(answer.questionNumber, answer)?.confidence !== undefined"
-                      size="x-small"
-                      variant="text"
-                      class="ml-2"
-                    >
-                      Confidence: {{ Math.round((getAIComparison(answer.questionNumber, answer)?.confidence || 0) * 100) }}%
-                    </v-chip>
                   </div>
 
                   <!-- Alternative Options (if available) -->
