@@ -555,63 +555,6 @@ watch(isOpen, (newVal) => {
                 </v-card>
               </div>
 
-              <v-card
-                v-if="formData.answer_keys?.questions?.length"
-                variant="outlined"
-                class="mt-4"
-              >
-                <v-card-title class="text-subtitle-2">Question grading rules</v-card-title>
-                <v-card-text>
-                  <v-expansion-panels multiple variant="inset">
-                    <v-expansion-panel
-                      v-for="(question, index) in formData.answer_keys.questions"
-                      :key="question.question_number ?? index"
-                    >
-                      <v-expansion-panel-title>
-                        Question {{ question.question_number ?? (Number(index) + 1) }}: {{ question.correct_answer || 'No answer' }}
-                      </v-expansion-panel-title>
-                      <v-expansion-panel-text>
-                        <v-text-field
-                          v-model="question.question_text"
-                          label="Question text"
-                          variant="outlined"
-                          density="compact"
-                          class="mb-3"
-                        />
-                        <v-text-field
-                          v-model="question.correct_answer"
-                          label="Correct answer"
-                          variant="outlined"
-                          density="compact"
-                          class="mb-3"
-                        />
-                        <v-combobox
-                          v-model="question.accepted_answers"
-                          label="Accepted answers"
-                          hint="Press Enter or comma to add an equivalent answer"
-                          persistent-hint
-                          multiple
-                          chips
-                          closable-chips
-                          :delimiters="[',']"
-                          variant="outlined"
-                          density="compact"
-                          class="mb-3"
-                        />
-                        <v-textarea
-                          v-model="question.grading_note"
-                          label="Grading note"
-                          hint="Instructor rule that overrides synonym tolerance"
-                          persistent-hint
-                          variant="outlined"
-                          density="compact"
-                          rows="2"
-                        />
-                      </v-expansion-panel-text>
-                    </v-expansion-panel>
-                  </v-expansion-panels>
-                </v-card-text>
-              </v-card>
             </v-col>
 
 
