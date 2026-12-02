@@ -59,7 +59,6 @@ declare module 'vue-router/auto-routes' {
     '/teachertab/dialogs/CreateAnswerKeysDialog': RouteRecordInfo<'/teachertab/dialogs/CreateAnswerKeysDialog', '/teachertab/dialogs/CreateAnswerKeysDialog', Record<never, never>, Record<never, never>>,
     '/teachertab/dialogs/DeleteAnswerKeyDialog': RouteRecordInfo<'/teachertab/dialogs/DeleteAnswerKeyDialog', '/teachertab/dialogs/DeleteAnswerKeyDialog', Record<never, never>, Record<never, never>>,
     '/teachertab/dialogs/DeleteConfirmationDialog': RouteRecordInfo<'/teachertab/dialogs/DeleteConfirmationDialog', '/teachertab/dialogs/DeleteConfirmationDialog', Record<never, never>, Record<never, never>>,
-    '/teachertab/dialogs/EditAnswerKeysDialog': RouteRecordInfo<'/teachertab/dialogs/EditAnswerKeysDialog', '/teachertab/dialogs/EditAnswerKeysDialog', Record<never, never>, Record<never, never>>,
     '/teachertab/dialogs/FullImageDialog': RouteRecordInfo<'/teachertab/dialogs/FullImageDialog', '/teachertab/dialogs/FullImageDialog', Record<never, never>, Record<never, never>>,
     '/teachertab/dialogs/home/QrDialog': RouteRecordInfo<'/teachertab/dialogs/home/QrDialog', '/teachertab/dialogs/home/QrDialog', Record<never, never>, Record<never, never>>,
     '/teachertab/dialogs/home/StudentListDialog': RouteRecordInfo<'/teachertab/dialogs/home/StudentListDialog', '/teachertab/dialogs/home/StudentListDialog', Record<never, never>, Record<never, never>>,

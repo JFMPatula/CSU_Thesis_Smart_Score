@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useAnswerKeysStore, type AnswerKey } from '@/stores/answerKeysData'
+import { useImageProcessor } from '@/pages/teachertab/composables/processImage'
 import FullImageDialog from './FullImageDialog.vue'
 import VuePdfEmbed from 'vue-pdf-embed'
 
@@ -39,6 +40,26 @@ const gradingNotes = ref<{ [key: number]: string }>({})
 const showFullImageDialog = ref(false)
 const selectedAnswers = ref<Set<number>>(new Set())
 const bulkDeleteMode = ref(false)
+const metaForm = ref({
+  title: '',
+  description: '',
+  is_active: true,
+  release_feedback: false,
+  access_code: ''
+})
+
+// Image upload state
+const imageFile = ref<File | null>(null)
+const imagePreview = ref<string | null>(null)
+const isDragOver = ref(false)
+const hasError = ref(false)
+const errorMessage = ref('')
+const fileInput = ref<HTMLInputElement | null>(null)
+const imageProcessor = useImageProcessor()
+const isProcessingImage = ref(false)
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
+const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif']
 const answerKeyData = ref<AnswerKeyData>({
   questions: [],
   metadata: {
@@ -51,14 +72,13 @@ const answerKeyData = ref<AnswerKeyData>({
 
 // Computed
 const selectedAnswerKey = computed(() => answerKeysStore.selectedAnswerKey)
-const hasImage = computed(() => selectedAnswerKey.value?.answer_images)
 const isPdf = computed(() => {
   const path = selectedAnswerKey.value?.answer_images
   if (!path) return false
   return path.toLowerCase().endsWith('.pdf') || path.toLowerCase().includes('.pdf?')
 })
 const imageUrl = computed(() => {
-  if (!hasImage.value || !selectedAnswerKey.value?.answer_images) return null
+  if (!selectedAnswerKey.value?.answer_images) return null
 
   const answerImages = selectedAnswerKey.value.answer_images
 
@@ -74,6 +94,10 @@ const imageUrl = computed(() => {
 // For PDFs we still need the resolved URL, but we render it with a PDF viewer.
 const pdfUrl = computed(() => (isPdf.value ? imageUrl.value : null))
 
+const showingUpload = computed(() => !!imageFile.value && !!imagePreview.value)
+const previewIsPdf = computed(() => !showingUpload.value && isPdf.value)
+const previewSrc = computed(() => (showingUpload.value ? imagePreview.value : imageUrl.value))
+
 // Watchers
 watch(model, (isOpen) => {
   if (isOpen && selectedAnswerKey.value) {
@@ -84,7 +108,50 @@ watch(model, (isOpen) => {
 })
 
 // Methods
+const generateAccessCode = () => Math.random().toString(36).slice(2, 8).toUpperCase()
+
+const applyAnswerKeyData = (parsedData: any) => {
+  // Ensure we always have a metadata object
+  answerKeyData.value = {
+    questions: parsedData.questions || [],
+    metadata: {
+      total_questions: parsedData.metadata?.total_questions || parsedData.questions?.length || 0,
+      subject: parsedData.metadata?.subject || '',
+      difficulty: parsedData.metadata?.difficulty || '',
+      instructions: parsedData.metadata?.instructions || ''
+    }
+  }
+
+  // Convert questions to individual answers format
+  const answers: { [key: number]: string } = {}
+  const accepted: { [key: number]: string } = {}
+  const notes: { [key: number]: string } = {}
+  answerKeyData.value.questions.forEach(q => {
+    answers[q.question_number] = q.correct_answer
+    accepted[q.question_number] = Array.isArray(q.accepted_answers) ? q.accepted_answers.join(', ') : ''
+    notes[q.question_number] = q.grading_note || ''
+  })
+  individualAnswers.value = answers
+  acceptedAnswers.value = accepted
+  gradingNotes.value = notes
+  numberOfQuestions.value = Math.max(answerKeyData.value.metadata.total_questions, 10)
+}
+
 const loadAnswerKeyData = () => {
+  if (selectedAnswerKey.value) {
+    metaForm.value = {
+      title: selectedAnswerKey.value.title || '',
+      description: selectedAnswerKey.value.description || '',
+      is_active: selectedAnswerKey.value.is_active,
+      release_feedback: selectedAnswerKey.value.release_feedback === true,
+      access_code: selectedAnswerKey.value.access_code || ''
+    }
+  }
+
+  imageFile.value = null
+  imagePreview.value = null
+  clearError()
+
   if (!selectedAnswerKey.value?.answer_keys) {
     answerKeyData.value = {
       questions: [],
@@ -105,31 +172,7 @@ const loadAnswerKeyData = () => {
     const parsedData = typeof selectedAnswerKey.value.answer_keys === 'string'
       ? JSON.parse(selectedAnswerKey.value.answer_keys)
       : selectedAnswerKey.value.answer_keys
-
-    // Ensure we always have a metadata object
-    answerKeyData.value = {
-      questions: parsedData.questions || [],
-      metadata: {
-        total_questions: parsedData.metadata?.total_questions || parsedData.questions?.length || 0,
-        subject: parsedData.metadata?.subject || '',
-        difficulty: parsedData.metadata?.difficulty || '',
-        instructions: parsedData.metadata?.instructions || ''
-      }
-    }
-
-    // Convert questions to individual answers format
-    const answers: { [key: number]: string } = {}
-    const accepted: { [key: number]: string } = {}
-    const notes: { [key: number]: string } = {}
-    answerKeyData.value.questions.forEach(q => {
-      answers[q.question_number] = q.correct_answer
-      accepted[q.question_number] = Array.isArray(q.accepted_answers) ? q.accepted_answers.join(', ') : ''
-      notes[q.question_number] = q.grading_note || ''
-    })
-    individualAnswers.value = answers
-    acceptedAnswers.value = accepted
-    gradingNotes.value = notes
-    numberOfQuestions.value = Math.max(answerKeyData.value.metadata.total_questions, 10)
+    applyAnswerKeyData(parsedData)
   } catch (error) {
     console.error('Error parsing answer key data:', error)
     answerKeyData.value = {
@@ -145,6 +188,129 @@ const loadAnswerKeyData = () => {
     acceptedAnswers.value = {}
     gradingNotes.value = {}
   }
+}
+
+const normalizeAnswerKeyData = (value: any) => {
+  if (!value || typeof value !== 'object' || !Array.isArray(value.questions)) return value
+  return {
+    ...value,
+    questions: value.questions.map((question: any) => ({
+      ...question,
+      accepted_answers: Array.isArray(question.accepted_answers)
+        ? question.accepted_answers
+        : question.acceptedAnswers
+          ? String(question.acceptedAnswers).split(',').map((item: string) => item.trim()).filter(Boolean)
+          : [],
+      grading_note: question.grading_note ?? question.gradingNote ?? '',
+    })),
+  }
+}
+
+const validateFile = (file: File): boolean => {
+  clearError()
+  if (!ALLOWED_TYPES.includes(file.type.toLowerCase())) {
+    setError('Please select a valid image file (JPG, PNG, or GIF)')
+    return false
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    setError('File size must be less than 10MB')
+    return false
+  }
+  return true
+}
+
+const setError = (message: string) => {
+  errorMessage.value = message
+  hasError.value = true
+}
+
+const clearError = () => {
+  errorMessage.value = ''
+  hasError.value = false
+}
+
+const onDragEnter = (e: DragEvent) => {
+  e.preventDefault()
+  e.stopPropagation()
+  isDragOver.value = true
+}
+
+const onDragLeave = (e: DragEvent) => {
+  e.preventDefault()
+  e.stopPropagation()
+
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const x = e.clientX
+  const y = e.clientY
+
+  if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) {
+    isDragOver.value = false
+  }
+}
+
+const onDragOver = (e: DragEvent) => {
+  e.preventDefault()
+  e.stopPropagation()
+  isDragOver.value = true
+}
+
+const onDrop = (e: DragEvent) => {
+  e.preventDefault()
+  e.stopPropagation()
+  isDragOver.value = false
+
+  const files = e.dataTransfer?.files
+  if (files && files.length > 0) {
+    handleFileProcess(files[0])
+  }
+}
+
+const openFileDialog = () => {
+  fileInput.value?.click()
+}
+
+const handleFileSelect = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (file) {
+    handleFileProcess(file)
+  }
+}
+
+const handleFileProcess = async (file: File) => {
+  if (!validateFile(file)) return
+
+  try {
+    isProcessingImage.value = true
+    clearError()
+
+    imageFile.value = file
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      imagePreview.value = e.target?.result as string
+    }
+    reader.readAsDataURL(file)
+
+    // Process the image with AI to extract answer key data
+    const result = await imageProcessor.processImage(file, false)
+
+    if (result.answerKeyData) {
+      const normalized = normalizeAnswerKeyData(result.answerKeyData)
+      if (normalized?.questions?.length) {
+        applyAnswerKeyData(normalized)
+      }
+    }
+  } catch (error) {
+    console.error('Error processing image:', error)
+    setError('Failed to process image. Please try again.')
+  } finally {
+    isProcessingImage.value = false
+  }
+}
+
+const removeImage = () => {
+  imageFile.value = null
+  imagePreview.value = null
 }
 
 const parseIndividualAnswers = () => {
@@ -189,12 +355,14 @@ const ruleQuestions = computed(() =>
     .sort((a, b) => a - b)
 )
 
+const canSave = computed(() => hasValidAnswers.value && metaForm.value.title.trim().length > 0)
+
 const saveAnswerKey = async () => {
   if (!selectedAnswerKey.value?.id) {
     return
   }
 
-  if (!hasValidAnswers.value) {
+  if (!canSave.value) {
     return
   }
 
@@ -203,11 +371,40 @@ const saveAnswerKey = async () => {
     // Parse the individual answers first
     parseIndividualAnswers()
 
-    // Update the answer key
+    const accessCode = metaForm.value.access_code.trim() || generateAccessCode()
+
+    let nextImageUrl = selectedAnswerKey.value.answer_images
+
+    // Upload new image if provided
+    if (imageFile.value) {
+      // Delete old image if exists
+      if (selectedAnswerKey.value.answer_images) {
+        const oldImagePath = answerKeysStore.extractImagePathFromUrl(selectedAnswerKey.value.answer_images)
+        await answerKeysStore.deleteAnswerImage(oldImagePath)
+      }
+
+      // Upload new image
+      const imagePath = `answer_key_${Date.now()}_${imageFile.value.name}`
+      const uploadResult = await answerKeysStore.uploadAnswerImage(imageFile.value, imagePath)
+
+      if (uploadResult.imageUrl) {
+        nextImageUrl = uploadResult.imageUrl
+      }
+    }
+
+    // Update the answer key details, answers and image
     await answerKeysStore.updateAnswerKey(selectedAnswerKey.value.id, {
-      answer_keys: answerKeyData.value
+      title: metaForm.value.title.trim(),
+      description: metaForm.value.description,
+      is_active: metaForm.value.is_active,
+      release_feedback: metaForm.value.release_feedback,
+      access_code: accessCode,
+      answer_keys: answerKeyData.value,
+      answer_images: nextImageUrl || undefined
     })
 
+    imageFile.value = null
+    imagePreview.value = null
     model.value = false
   } catch (error) {
     console.error('Error saving answer key:', error)
@@ -228,6 +425,18 @@ const resetForm = () => {
       instructions: ''
     }
   }
+  metaForm.value = {
+    title: '',
+    description: '',
+    is_active: true,
+    release_feedback: false,
+    access_code: ''
+  }
+  imageFile.value = null
+  imagePreview.value = null
+  isDragOver.value = false
+  isProcessingImage.value = false
+  clearError()
 }
 
 const closeDialog = () => {
@@ -236,7 +445,7 @@ const closeDialog = () => {
 
 const openFullImage = () => {
   // Only open the full image dialog for actual images.
-  if (imageUrl.value && !isPdf.value) {
+  if (previewSrc.value && !previewIsPdf.value) {
     showFullImageDialog.value = true
   }
 }
@@ -316,43 +525,103 @@ const removeSelectedAnswers = () => {
 
       <v-card-text class="pa-0">
         <v-container fluid>
-          <!-- Answer Key Info -->
-          <div v-if="selectedAnswerKey" class="mb-4">
-            <v-alert type="info" variant="tonal" class="mb-4">
-              <v-row no-gutters>
-                <v-col cols="12" md="6">
-                  <strong>Title:</strong> {{ selectedAnswerKey.title }}
+          <!-- Answer Key Details -->
+          <v-card v-if="selectedAnswerKey" variant="outlined" class="mb-6">
+            <v-card-title class="text-h6">
+              <v-icon class="mr-2">mdi-information-outline</v-icon>
+              Answer Key Details
+            </v-card-title>
+            <v-card-text>
+              <v-row>
+                <v-col cols="12">
+                  <v-text-field
+                    v-model="metaForm.title"
+                    label="Title *"
+                    variant="outlined"
+                    density="compact"
+                    required
+                  />
                 </v-col>
+
+                <v-col cols="12">
+                  <v-textarea
+                    v-model="metaForm.description"
+                    label="Description"
+                    variant="outlined"
+                    density="compact"
+                    rows="2"
+                    counter="500"
+                  />
+                </v-col>
+
                 <v-col cols="12" md="6">
-                  <strong>Status:</strong>
-                  <v-chip
-                    :color="selectedAnswerKey.is_active ? 'success' : 'error'"
-                    size="small"
-                    class="ml-2"
+                  <v-switch
+                    v-model="metaForm.is_active"
+                    label="Active"
+                    color="primary"
+                    inset
+                    hide-details
+                  />
+                </v-col>
+
+                <v-col cols="12" md="6">
+                  <v-text-field
+                    v-model="metaForm.access_code"
+                    label="Access code *"
+                    variant="outlined"
+                    density="compact"
+                    prepend-inner-icon="mdi-key-outline"
+                    hint="Share this code with students to gate the quiz."
+                    persistent-hint
+                    autocomplete="off"
+                  />
+                </v-col>
+
+                <v-col cols="12">
+                  <v-switch
+                    v-model="metaForm.release_feedback"
+                    label="Release answer feedback to students"
+                    color="primary"
+                    inset
+                    hint="When off, students only see that their submission was received; scores and feedback stay hidden."
+                    persistent-hint
+                  />
+                </v-col>
+
+                <v-col cols="12">
+                  <v-alert
+                    type="info"
+                    variant="tonal"
+                    density="comfortable"
+                    icon="mdi-robot-outline"
                   >
-                    {{ selectedAnswerKey.is_active ? 'Active' : 'Inactive' }}
-                  </v-chip>
-                </v-col>
-                <v-col cols="12" v-if="selectedAnswerKey.description">
-                  <strong>Description:</strong> {{ selectedAnswerKey.description }}
+                    AI grading mode: <strong>Suggest only</strong>. AI verdicts are suggestions; instructors confirm credit and review flagged answers before finalizing.
+                  </v-alert>
                 </v-col>
               </v-row>
-            </v-alert>
-          </div>
+            </v-card-text>
+          </v-card>
 
-          <!-- Answer Key Image Preview -->
+          <!-- Answer Key Image -->
           <div class="mb-6">
             <v-card variant="outlined">
-              <v-card-title class="text-h6">
-                <v-icon class="mr-2">mdi-image</v-icon>
-                Answer Key Image
+              <v-card-title class="text-h6 d-flex align-center justify-space-between">
+                <span>
+                  <v-icon class="mr-2">mdi-image</v-icon>
+                  Answer Key Image
+                </span>
+                <v-chip v-if="imageFile" color="success" size="small" variant="outlined">
+                  <v-icon start icon="mdi-check" />
+                  New image
+                </v-chip>
               </v-card-title>
               <v-card-text>
-                <div v-if="hasImage && imageUrl && !isPdf" class="text-center">
+                <!-- Preview (current image or newly selected file) -->
+                <div v-if="previewSrc && !previewIsPdf" class="text-center">
                   <v-hover v-slot="{ isHovering, props: hoverProps }">
                     <v-img
                       v-bind="hoverProps"
-                      :src="imageUrl"
+                      :src="previewSrc"
                       :alt="selectedAnswerKey?.title"
                       max-height="400"
                       contain
@@ -389,7 +658,7 @@ const removeSelectedAnswers = () => {
                     Click to view fullscreen
                   </div>
                 </div>
-                <div v-else-if="hasImage && pdfUrl" class="text-center">
+                <div v-else-if="previewIsPdf && pdfUrl" class="text-center">
                   <v-alert type="info" variant="tonal" class="mb-3" density="compact">
                     PDF answer key detected. Preview is shown below.
                   </v-alert>
@@ -430,10 +699,118 @@ const removeSelectedAnswers = () => {
                     No Image Available
                   </div>
                   <div class="text-body-2 text-medium-emphasis">
-                    <div v-if="!selectedAnswerKey?.answer_images">No image path found</div>
-                    <div v-else>Image path: {{ selectedAnswerKey.answer_images }}</div>
-                    <div v-if="imageUrl">Full URL: {{ imageUrl }}</div>
+                    Upload an answer sheet image below.
                   </div>
+                </div>
+
+                <v-divider class="my-4" />
+
+                <!-- Upload -->
+                <div class="text-subtitle-1 font-weight-medium mb-2">
+                  <v-icon class="mr-2">mdi-cloud-upload</v-icon>
+                  {{ previewSrc ? 'Replace Answer Sheet Image' : 'Upload Answer Sheet Image' }}
+                </div>
+                <div class="text-body-2 text-medium-emphasis mb-3">
+                  Upload an image of the answer sheet. AI will automatically extract the answers and update the fields below.
+                </div>
+
+                <!-- Dropzone -->
+                <div
+                  class="dropzone"
+                  :class="{ 'dragover': isDragOver, 'error': hasError, 'processing': isProcessingImage }"
+                  @drop="onDrop"
+                  @dragover="onDragOver"
+                  @dragenter="onDragEnter"
+                  @dragleave="onDragLeave"
+                  @click="openFileDialog"
+                >
+                  <div class="dropzone-content">
+                    <!-- Processing State -->
+                    <div v-if="isProcessingImage" class="processing-state">
+                      <v-progress-circular
+                        :size="64"
+                        :width="6"
+                        color="primary"
+                        indeterminate
+                        class="mb-4"
+                      />
+                      <div class="text-h6 font-weight-medium mb-2">Processing Image...</div>
+                      <div class="text-body-2 text-medium-emphasis">
+                        {{ imageProcessor.currentStatus || 'Extracting answer key data...' }}
+                      </div>
+                      <v-progress-linear
+                        v-if="imageProcessor.progress.value > 0"
+                        :model-value="imageProcessor.progress.value"
+                        class="mt-3"
+                        color="primary"
+                      />
+                    </div>
+
+                    <!-- Default State -->
+                    <div v-else>
+                      <div class="upload-icon-container">
+                        <v-icon size="64" :color="isDragOver ? 'primary' : 'grey-darken-1'" class="upload-icon">
+                          {{ isDragOver ? 'mdi-cloud-upload' : 'mdi-image-plus' }}
+                        </v-icon>
+                      </div>
+
+                      <div class="text-h6 font-weight-medium mb-2" :class="{ 'text-primary': isDragOver }">
+                        {{ isDragOver ? 'Drop image here' : 'Upload Answer Sheet' }}
+                      </div>
+
+                      <div class="text-body-2 mb-3" :class="isDragOver ? 'text-primary' : 'text-medium-emphasis'">
+                        {{ isDragOver ? 'Release to upload and process' : 'Drag and drop an image or click to browse' }}
+                      </div>
+
+                      <v-divider class="my-3 mx-auto" style="max-width: 200px;" />
+
+                      <div class="text-body-2 text-medium-emphasis mb-2">
+                        <v-chip size="small" variant="outlined" class="mx-1">JPG</v-chip>
+                        <v-chip size="small" variant="outlined" class="mx-1">PNG</v-chip>
+                        <v-chip size="small" variant="outlined" class="mx-1">GIF</v-chip>
+                      </div>
+
+                      <div class="text-caption text-medium-emphasis">
+                        Maximum file size: 10MB
+                      </div>
+                    </div>
+
+                    <!-- Error message -->
+                    <v-alert
+                      v-if="hasError"
+                      type="error"
+                      variant="tonal"
+                      class="mt-3"
+                      dismissible
+                      @click:close="clearError"
+                    >
+                      {{ errorMessage }}
+                    </v-alert>
+                  </div>
+                </div>
+
+                <!-- Hidden file input -->
+                <input
+                  ref="fileInput"
+                  type="file"
+                  accept="image/*"
+                  style="display: none"
+                  @change="handleFileSelect"
+                />
+
+                <!-- New image selected -->
+                <div v-if="imageFile" class="mt-3 d-flex align-center">
+                  <v-chip color="success" size="small" variant="outlined">
+                    <v-icon start icon="mdi-check" />
+                    {{ imageFile.name }} ({{ Math.round(imageFile.size / 1024) }}KB)
+                  </v-chip>
+                  <v-btn
+                    icon="mdi-close"
+                    size="small"
+                    variant="text"
+                    class="ms-2"
+                    @click="removeImage"
+                  />
                 </div>
               </v-card-text>
             </v-card>
@@ -638,7 +1015,7 @@ const removeSelectedAnswers = () => {
           color="primary"
           @click="saveAnswerKey"
           :loading="saving"
-          :disabled="!hasValidAnswers"
+          :disabled="!canSave"
         >
           Save Changes
         </v-btn>
@@ -648,7 +1025,7 @@ const removeSelectedAnswers = () => {
     <!-- Full Image Dialog -->
     <FullImageDialog
       v-model="showFullImageDialog"
-      :image-url="imageUrl"
+      :image-url="previewSrc"
       :title="selectedAnswerKey?.title || 'Answer Key'"
     />
   </v-dialog>
@@ -736,5 +1113,109 @@ const removeSelectedAnswers = () => {
 
 .pdf-embed {
   width: 100%;
+}
+
+/* Dropzone Styles */
+.dropzone {
+  position: relative;
+  min-height: 240px;
+  border: 2px dashed rgb(var(--v-theme-outline));
+  border-radius: 12px;
+  background: rgba(var(--v-theme-surface), 0.8);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.dropzone::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, transparent 49%, rgba(var(--v-theme-primary), 0.1) 51%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 0;
+}
+
+.dropzone:hover {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.04);
+}
+
+.dropzone:hover::before {
+  opacity: 1;
+}
+
+.dropzone.dragover {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.08);
+  transform: scale(1.02);
+  box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.15);
+}
+
+.dropzone.dragover::before {
+  opacity: 1;
+}
+
+.dropzone.error {
+  border-color: rgb(var(--v-theme-error));
+  background: rgba(var(--v-theme-error), 0.04);
+}
+
+.dropzone.processing {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.04);
+  cursor: default;
+}
+
+.dropzone-content {
+  text-align: center;
+  padding: 24px;
+  z-index: 1;
+  position: relative;
+  width: 100%;
+}
+
+.upload-icon-container {
+  margin-bottom: 16px;
+}
+
+.upload-icon {
+  transition: all 0.3s ease;
+}
+
+.processing-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropzone:hover .upload-icon {
+  transform: scale(1.1);
+}
+
+.dropzone.dragover .upload-icon {
+  transform: scale(1.2) rotate(10deg);
+}
+
+@media (max-width: 600px) {
+  .dropzone {
+    min-height: 200px;
+  }
+
+  .dropzone-content {
+    padding: 16px;
+  }
+
+  .upload-icon {
+    font-size: 48px !important;
+  }
 }
 </style>

@@ -4,7 +4,6 @@ import { useDisplay } from 'vuetify'
 import { useAnswerKeysStore, type AnswerKey } from '@/stores/answerKeysData'
 import EmptyAnswerKeys from './EmptyAnswerKeys.vue'
 import CreateAnswerKeysDialog from '../dialogs/CreateAnswerKeysDialog.vue'
-import EditAnswerKeysDialog from '../dialogs/EditAnswerKeysDialog.vue'
 import DeleteAnswerKeyDialog from '../dialogs/DeleteAnswerKeyDialog.vue'
 import ViewQrCodeDialog from '../dialogs/ViewQrCodeDialog.vue'
 import ViewAnswerDialog from '../dialogs/ViewAnswerDialog.vue'
@@ -17,7 +16,6 @@ const toast = useToast()
 
 // Dialogs state
 const showCreateDialog = ref(false)
-const showEditDialog = ref(false)
 const showDeleteDialog = ref(false)
 const showQrCodeDialog = ref(false)
 const showViewAnswerDialog = ref(false)
@@ -63,11 +61,6 @@ const filteredAnswerKeys = computed(() => {
 // Functions
 const handleCreateAnswerKey = () => {
   showCreateDialog.value = true
-}
-
-const handleEditAnswerKey = (answerKey: AnswerKey) => {
-  answerKeysStore.setSelectedAnswerKey(answerKey)
-  showEditDialog.value = true
 }
 
 const handleDeleteAnswerKey = (answerKey: AnswerKey) => {
@@ -281,7 +274,7 @@ onMounted(() => {
 
           <template v-slot:item.actions="{ item }">
             <div class="d-flex justify-center align-center ga-1">
-              <v-tooltip text="View & Edit Answers">
+              <v-tooltip text="View & Edit">
                 <template v-slot:activator="{ props }">
                   <v-btn
                     v-bind="props"
@@ -290,19 +283,6 @@ onMounted(() => {
                     variant="text"
                     color="info"
                     @click="handleViewAnswer(item)"
-                  />
-                </template>
-              </v-tooltip>
-
-              <v-tooltip text="Edit">
-                <template v-slot:activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    icon="mdi-pencil"
-                    size="small"
-                    variant="text"
-                    color="primary"
-                    @click="handleEditAnswerKey(item)"
                   />
                 </template>
               </v-tooltip>
@@ -437,7 +417,7 @@ onMounted(() => {
 
                 <v-card-actions class="pt-0">
                   <div class="d-flex align-center justify-center ga-1 w-100">
-                    <v-tooltip text="View & Edit Answers">
+                    <v-tooltip text="View & Edit">
                       <template v-slot:activator="{ props }">
                         <v-btn
                           v-bind="props"
@@ -446,19 +426,6 @@ onMounted(() => {
                           variant="tonal"
                           color="info"
                           @click="handleViewAnswer(item)"
-                        />
-                      </template>
-                    </v-tooltip>
-
-                    <v-tooltip text="Edit">
-                      <template v-slot:activator="{ props }">
-                        <v-btn
-                          v-bind="props"
-                          icon="mdi-pencil"
-                          size="small"
-                          variant="tonal"
-                          color="primary"
-                          @click="handleEditAnswerKey(item)"
                         />
                       </template>
                     </v-tooltip>
@@ -515,10 +482,6 @@ onMounted(() => {
     <!-- Dialogs -->
     <CreateAnswerKeysDialog
       v-model="showCreateDialog"
-    />
-
-    <EditAnswerKeysDialog
-      v-model="showEditDialog"
     />
 
     <DeleteAnswerKeyDialog
