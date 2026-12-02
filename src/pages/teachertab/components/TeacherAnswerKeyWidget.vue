@@ -2,6 +2,7 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useAnswerKeysStore, type AnswerKey } from '@/stores/answerKeysData'
+import EmptyAnswerKeys from './EmptyAnswerKeys.vue'
 import CreateAnswerKeysDialog from '../dialogs/CreateAnswerKeysDialog.vue'
 import EditAnswerKeysDialog from '../dialogs/EditAnswerKeysDialog.vue'
 import DeleteAnswerKeyDialog from '../dialogs/DeleteAnswerKeyDialog.vue'
@@ -34,13 +35,30 @@ const headers = [
   { title: 'Actions', key: 'actions', sortable: false, align: 'center' as const }
 ]
 
-// Search and pagination
+// Search, filters and pagination
 const search = ref('')
+const statusFilter = ref<'all' | 'active' | 'inactive'>('all')
 const itemsPerPage = ref(10)
 
 // Computed properties
 const loading = computed(() => answerKeysStore.loading)
 const answerKeys = computed(() => answerKeysStore.answerKeys)
+const hasAnyAnswerKeys = computed(() => answerKeys.value.length > 0)
+
+const filteredAnswerKeys = computed(() => {
+  const term = search.value.trim().toLowerCase()
+  return answerKeys.value.filter((item) => {
+    const matchesStatus =
+      statusFilter.value === 'all' ||
+      (statusFilter.value === 'active' ? item.is_active : !item.is_active)
+    const matchesSearch =
+      !term ||
+      item.title?.toLowerCase().includes(term) ||
+      item.description?.toLowerCase().includes(term) ||
+      item.access_code?.toLowerCase().includes(term)
+    return matchesStatus && matchesSearch
+  })
+})
 
 // Functions
 const handleCreateAnswerKey = () => {
@@ -82,12 +100,25 @@ const copyAccessCode = async (answerKey: AnswerKey) => {
   }
 }
 
+const getAnswerImageUrl = (answerKey: AnswerKey): string | null => {
+  const path = answerKey.answer_images
+  if (!path) return null
+  // PDFs can't render in an <img> thumbnail.
+  if (path.toLowerCase().endsWith('.pdf') || path.toLowerCase().includes('.pdf?')) return null
+  return answerKeysStore.generateAnswerImageUrl(path)
+}
+
 const getStatusColor = (isActive: boolean) => {
   return isActive ? 'success' : 'error'
 }
 
 const getStatusText = (isActive: boolean) => {
   return isActive ? 'Active' : 'Inactive'
+}
+
+const clearFilters = () => {
+  search.value = ''
+  statusFilter.value = 'all'
 }
 
 // Auto toggle view mode based on screen size
@@ -103,8 +134,8 @@ onMounted(() => {
 
 <template>
   <v-container fluid class="pa-6">
-
-      <v-card-title class="text-h5 font-weight-bold d-flex align-center justify-space-between my-5">
+    <v-card>
+      <v-card-title class="text-h5 font-weight-bold d-flex align-center justify-space-between pa-5">
         <div>
           <v-icon class="mr-2" color="primary">mdi-key</v-icon>
           Answer Key Management
@@ -124,65 +155,82 @@ onMounted(() => {
         </div>
 
         <!-- Search and filters -->
-        <v-row class="mb-4">
-          <v-col cols="12" md="6">
-            <v-text-field
-              v-model="search"
-              label="Search answer keys..."
-              prepend-inner-icon="mdi-magnify"
+        <div class="answer-key-toolbar mb-4">
+          <v-text-field
+            v-model="search"
+            label="Search answer keys..."
+            prepend-inner-icon="mdi-magnify"
+            variant="outlined"
+            density="compact"
+            clearable
+            hide-details
+            class="answer-key-toolbar__search"
+          />
+
+          <v-chip-group
+            v-model="statusFilter"
+            mandatory
+            class="answer-key-toolbar__filters"
+          >
+            <v-chip value="all" size="small" variant="outlined">All</v-chip>
+            <v-chip value="active" size="small" variant="outlined">Active</v-chip>
+            <v-chip value="inactive" size="small" variant="outlined">Inactive</v-chip>
+          </v-chip-group>
+
+          <div class="answer-key-toolbar__actions">
+            <!-- View Mode Toggle -->
+            <v-btn-toggle
+              v-model="viewMode"
+              mandatory
               variant="outlined"
               density="compact"
-              clearable
-              hide-details
-            />
-          </v-col>
-          <v-col cols="12" md="6">
-            <div class="d-flex justify-end align-center gap-2">
-              <!-- View Mode Toggle -->
-              <v-btn-toggle
-                v-model="viewMode"
-                mandatory
-                variant="outlined"
-                density="compact"
-                class="mr-2"
-              >
-                <v-btn
-                  value="table"
-                  icon="mdi-table"
-                  size="small"
-                  :disabled="mobile"
-                />
-                <v-btn
-                  value="card"
-                  icon="mdi-card-multiple"
-                  size="small"
-                />
-              </v-btn-toggle>
-
+            >
               <v-btn
-                variant="outlined"
-                @click="answerKeysStore.fetchAnswerKeys()"
-                prepend-icon="mdi-refresh"
-                :loading="loading"
-              >
-                Refresh
-              </v-btn>
-            </div>
-          </v-col>
-        </v-row>
+                value="table"
+                icon="mdi-table"
+                size="small"
+                :disabled="mobile"
+              />
+              <v-btn
+                value="card"
+                icon="mdi-card-multiple"
+                size="small"
+              />
+            </v-btn-toggle>
+
+            <v-btn
+              variant="outlined"
+              @click="answerKeysStore.fetchAnswerKeys()"
+              prepend-icon="mdi-refresh"
+              :loading="loading"
+            >
+              Refresh
+            </v-btn>
+          </div>
+        </div>
 
         <!-- Table View -->
         <v-data-table
           v-if="viewMode === 'table'"
           :headers="headers"
-          :items="answerKeys"
+          :items="filteredAnswerKeys"
           :loading="loading"
-          :search="search"
           :items-per-page="itemsPerPage"
+          density="compact"
           class="elevation-1"
         >
           <template v-slot:item.title="{ item }">
-            <div class="font-weight-medium">{{ item.title }}</div>
+            <div class="d-flex align-center ga-3">
+              <v-avatar size="40" rounded color="grey-lighten-4" class="flex-shrink-0">
+                <v-img v-if="getAnswerImageUrl(item)" :src="getAnswerImageUrl(item) || undefined" cover>
+                  <template v-slot:error>
+                    <v-icon size="20" color="grey-darken-1">mdi-file-image-outline</v-icon>
+                  </template>
+                </v-img>
+                <v-icon v-else size="20" color="grey-darken-1">mdi-file-image-outline</v-icon>
+              </v-avatar>
+              <div class="font-weight-medium text-truncate">{{ item.title }}</div>
+            </div>
           </template>
 
           <template v-slot:item.description="{ item }">
@@ -209,13 +257,20 @@ onMounted(() => {
           </template>
 
           <template v-slot:item.is_active="{ item }">
-            <v-chip
-              :color="getStatusColor(item.is_active)"
-              size="small"
-              variant="flat"
-            >
-              {{ getStatusText(item.is_active) }}
-            </v-chip>
+            <v-tooltip :text="item.is_active ? 'Click to deactivate' : 'Click to activate'">
+              <template v-slot:activator="{ props }">
+                <v-chip
+                  v-bind="props"
+                  :color="getStatusColor(item.is_active)"
+                  size="small"
+                  variant="flat"
+                  class="status-chip"
+                  @click="toggleAnswerKeyStatus(item)"
+                >
+                  {{ getStatusText(item.is_active) }}
+                </v-chip>
+              </template>
+            </v-tooltip>
           </template>
 
           <template v-slot:item.created_at="{ item }">
@@ -225,7 +280,7 @@ onMounted(() => {
           </template>
 
           <template v-slot:item.actions="{ item }">
-            <div class="d-flex justify-center align-center gap-1">
+            <div class="d-flex justify-center align-center ga-1">
               <v-tooltip text="View & Edit Answers">
                 <template v-slot:activator="{ props }">
                   <v-btn
@@ -235,18 +290,6 @@ onMounted(() => {
                     variant="text"
                     color="info"
                     @click="handleViewAnswer(item)"
-                  />
-                </template>
-              </v-tooltip>
-
-              <v-tooltip text="View QR Code">
-                <template v-slot:activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    icon="mdi-qrcode"
-                    size="small"
-                    variant="text"
-                    @click="handleViewQRCode(item)"
                   />
                 </template>
               </v-tooltip>
@@ -264,45 +307,56 @@ onMounted(() => {
                 </template>
               </v-tooltip>
 
-              <v-tooltip :text="item.is_active ? 'Deactivate' : 'Activate'">
+              <v-menu location="bottom end">
                 <template v-slot:activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    :icon="item.is_active ? 'mdi-pause' : 'mdi-play'"
-                    size="small"
-                    variant="text"
-                    :color="item.is_active ? 'warning' : 'success'"
+                  <v-tooltip text="More actions">
+                    <template v-slot:activator="{ props: tooltipProps }">
+                      <v-btn
+                        v-bind="{ ...props, ...tooltipProps }"
+                        icon="mdi-dots-vertical"
+                        size="small"
+                        variant="text"
+                        color="medium-emphasis"
+                      />
+                    </template>
+                  </v-tooltip>
+                </template>
+                <v-list density="compact">
+                  <v-list-item
+                    prepend-icon="mdi-content-copy"
+                    title="Copy access code"
+                    :disabled="!item.access_code"
+                    @click="copyAccessCode(item)"
+                  />
+                  <v-list-item
+                    prepend-icon="mdi-qrcode"
+                    title="View QR Code"
+                    @click="handleViewQRCode(item)"
+                  />
+                  <v-list-item
+                    :prepend-icon="item.is_active ? 'mdi-pause' : 'mdi-play'"
+                    :title="item.is_active ? 'Deactivate' : 'Activate'"
                     @click="toggleAnswerKeyStatus(item)"
                   />
-                </template>
-              </v-tooltip>
-
-              <v-tooltip text="Delete">
-                <template v-slot:activator="{ props }">
-                  <v-btn
-                    v-bind="props"
-                    icon="mdi-delete"
-                    size="small"
-                    variant="text"
-                    color="error"
+                  <v-divider class="my-1" />
+                  <v-list-item
+                    prepend-icon="mdi-delete"
+                    title="Delete"
+                    base-color="error"
                     @click="handleDeleteAnswerKey(item)"
                   />
-                </template>
-              </v-tooltip>
+                </v-list>
+              </v-menu>
             </div>
           </template>
 
           <template v-slot:no-data>
-            <div class="text-center pa-6">
-              <v-icon size="48" color="grey-lighten-2" class="mb-2">mdi-key-outline</v-icon>
-              <div class="text-h6 mb-2">No Answer Keys Found</div>
-              <div class="text-body-2 text-medium-emphasis mb-4">
-                Create your first answer key to get started
-              </div>
-              <v-btn color="primary" @click="handleCreateAnswerKey">
-                Create Answer Key
-              </v-btn>
-            </div>
+            <EmptyAnswerKeys
+              :title="hasAnyAnswerKeys ? 'No matching answer keys' : undefined"
+              :subtitle="hasAnyAnswerKeys ? 'Try adjusting your search or status filter.' : undefined"
+              :action-label="hasAnyAnswerKeys ? 'Clear filters' : undefined"
+              @action="hasAnyAnswerKeys ? clearFilters() : handleCreateAnswerKey()"
+            />
           </template>
         </v-data-table>
 
@@ -310,24 +364,17 @@ onMounted(() => {
         <div v-else-if="viewMode === 'card'">
           <v-progress-linear v-if="loading" indeterminate class="mb-4" />
 
-          <div v-if="!loading && answerKeys.length === 0" class="text-center pa-6">
-            <v-icon size="48" color="grey-lighten-2" class="mb-2">mdi-key-outline</v-icon>
-            <div class="text-h6 mb-2">No Answer Keys Found</div>
-            <div class="text-body-2 text-medium-emphasis mb-4">
-              Create your first answer key to get started
-            </div>
-            <v-btn color="primary" @click="handleCreateAnswerKey">
-              Create Answer Key
-            </v-btn>
-          </div>
+          <EmptyAnswerKeys
+            v-if="!loading && filteredAnswerKeys.length === 0"
+            :title="hasAnyAnswerKeys ? 'No matching answer keys' : undefined"
+            :subtitle="hasAnyAnswerKeys ? 'Try adjusting your search or status filter.' : undefined"
+            :action-label="hasAnyAnswerKeys ? 'Clear filters' : undefined"
+            @action="hasAnyAnswerKeys ? clearFilters() : handleCreateAnswerKey()"
+          />
 
           <v-row v-else>
             <v-col
-              v-for="item in answerKeys.filter(item =>
-                search === '' ||
-                item.title?.toLowerCase().includes(search.toLowerCase()) ||
-                item.description?.toLowerCase().includes(search.toLowerCase())
-              )"
+              v-for="item in filteredAnswerKeys"
               :key="item.id"
               cols="12"
               sm="6"
@@ -336,15 +383,36 @@ onMounted(() => {
             >
               <v-card class="answer-key-card" elevation="2">
                 <v-card-title class="text-h6 pb-2">
-                  <div class="d-flex align-center justify-space-between">
-                    <span class="text-truncate">{{ item.title }}</span>
-                    <v-chip
-                      :color="getStatusColor(item.is_active)"
-                      size="small"
-                      variant="flat"
+                  <div class="d-flex align-center justify-space-between ga-2">
+                    <div
+                      class="d-flex align-center ga-2 min-w-0 cursor-pointer"
+                      title="View & edit answers"
+                      @click="handleViewAnswer(item)"
                     >
-                      {{ getStatusText(item.is_active) }}
-                    </v-chip>
+                      <v-avatar size="36" rounded color="grey-lighten-4" class="flex-shrink-0">
+                        <v-img v-if="getAnswerImageUrl(item)" :src="getAnswerImageUrl(item) || undefined" cover>
+                          <template v-slot:error>
+                            <v-icon size="18" color="grey-darken-1">mdi-file-image-outline</v-icon>
+                          </template>
+                        </v-img>
+                        <v-icon v-else size="18" color="grey-darken-1">mdi-file-image-outline</v-icon>
+                      </v-avatar>
+                      <span class="text-truncate">{{ item.title }}</span>
+                    </div>
+                    <v-tooltip :text="item.is_active ? 'Click to deactivate' : 'Click to activate'">
+                      <template v-slot:activator="{ props }">
+                        <v-chip
+                          v-bind="props"
+                          :color="getStatusColor(item.is_active)"
+                          size="small"
+                          variant="flat"
+                          class="status-chip"
+                          @click.stop="toggleAnswerKeyStatus(item)"
+                        >
+                          {{ getStatusText(item.is_active) }}
+                        </v-chip>
+                      </template>
+                    </v-tooltip>
                   </div>
                 </v-card-title>
 
@@ -368,7 +436,7 @@ onMounted(() => {
                 </v-card-text>
 
                 <v-card-actions class="pt-0">
-                  <div class="d-flex flex-wrap gap-1 w-100 justify-center">
+                  <div class="d-flex align-center justify-center ga-1 w-100">
                     <v-tooltip text="View & Edit Answers">
                       <template v-slot:activator="{ props }">
                         <v-btn
@@ -378,18 +446,6 @@ onMounted(() => {
                           variant="tonal"
                           color="info"
                           @click="handleViewAnswer(item)"
-                        />
-                      </template>
-                    </v-tooltip>
-
-                    <v-tooltip text="View QR Code">
-                      <template v-slot:activator="{ props }">
-                        <v-btn
-                          v-bind="props"
-                          icon="mdi-qrcode"
-                          size="small"
-                          variant="tonal"
-                          @click="handleViewQRCode(item)"
                         />
                       </template>
                     </v-tooltip>
@@ -407,31 +463,46 @@ onMounted(() => {
                       </template>
                     </v-tooltip>
 
-                    <v-tooltip :text="item.is_active ? 'Deactivate' : 'Activate'">
+                    <v-menu location="top end">
                       <template v-slot:activator="{ props }">
-                        <v-btn
-                          v-bind="props"
-                          :icon="item.is_active ? 'mdi-pause' : 'mdi-play'"
-                          size="small"
-                          variant="tonal"
-                          :color="item.is_active ? 'warning' : 'success'"
+                        <v-tooltip text="More actions">
+                          <template v-slot:activator="{ props: tooltipProps }">
+                            <v-btn
+                              v-bind="{ ...props, ...tooltipProps }"
+                              icon="mdi-dots-vertical"
+                              size="small"
+                              variant="tonal"
+                              color="medium-emphasis"
+                            />
+                          </template>
+                        </v-tooltip>
+                      </template>
+                      <v-list density="compact">
+                        <v-list-item
+                          prepend-icon="mdi-content-copy"
+                          title="Copy access code"
+                          :disabled="!item.access_code"
+                          @click="copyAccessCode(item)"
+                        />
+                        <v-list-item
+                          prepend-icon="mdi-qrcode"
+                          title="View QR Code"
+                          @click="handleViewQRCode(item)"
+                        />
+                        <v-list-item
+                          :prepend-icon="item.is_active ? 'mdi-pause' : 'mdi-play'"
+                          :title="item.is_active ? 'Deactivate' : 'Activate'"
                           @click="toggleAnswerKeyStatus(item)"
                         />
-                      </template>
-                    </v-tooltip>
-
-                    <v-tooltip text="Delete">
-                      <template v-slot:activator="{ props }">
-                        <v-btn
-                          v-bind="props"
-                          icon="mdi-delete"
-                          size="small"
-                          variant="tonal"
-                          color="error"
+                        <v-divider class="my-1" />
+                        <v-list-item
+                          prepend-icon="mdi-delete"
+                          title="Delete"
+                          base-color="error"
                           @click="handleDeleteAnswerKey(item)"
                         />
-                      </template>
-                    </v-tooltip>
+                      </v-list>
+                    </v-menu>
                   </div>
                 </v-card-actions>
               </v-card>
@@ -439,7 +510,7 @@ onMounted(() => {
           </v-row>
         </div>
       </v-card-text>
-
+    </v-card>
 
     <!-- Dialogs -->
     <CreateAnswerKeysDialog
@@ -479,6 +550,10 @@ onMounted(() => {
   font-weight: 500;
 }
 
+.status-chip {
+  cursor: pointer;
+}
+
 .v-btn {
   transition: all 0.2s ease;
 }
@@ -487,12 +562,35 @@ onMounted(() => {
   transform: translateY(-1px);
 }
 
-.gap-1 {
-  gap: 4px;
+.min-w-0 {
+  min-width: 0;
 }
 
-.gap-2 {
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.answer-key-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.answer-key-toolbar__search {
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+
+.answer-key-toolbar__filters {
+  flex-shrink: 0;
+}
+
+.answer-key-toolbar__actions {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  margin-left: auto;
 }
 
 .answer-key-card {
