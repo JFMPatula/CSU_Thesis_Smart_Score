@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useAnswerKeysStore, type AnswerKey } from '@/stores/answerKeysData'
+import FullImageDialog from './FullImageDialog.vue'
+import VuePdfEmbed from 'vue-pdf-embed'
 
 interface AnswerKeyData {
   questions: Array<{
@@ -34,6 +36,7 @@ const numberOfQuestions = ref(10)
 const individualAnswers = ref<{ [key: number]: string }>({})
 const acceptedAnswers = ref<{ [key: number]: string }>({})
 const gradingNotes = ref<{ [key: number]: string }>({})
+const showFullImageDialog = ref(false)
 const selectedAnswers = ref<Set<number>>(new Set())
 const bulkDeleteMode = ref(false)
 const answerKeyData = ref<AnswerKeyData>({
@@ -48,6 +51,28 @@ const answerKeyData = ref<AnswerKeyData>({
 
 // Computed
 const selectedAnswerKey = computed(() => answerKeysStore.selectedAnswerKey)
+const hasImage = computed(() => selectedAnswerKey.value?.answer_images)
+const isPdf = computed(() => {
+  const path = selectedAnswerKey.value?.answer_images
+  if (!path) return false
+  return path.toLowerCase().endsWith('.pdf') || path.toLowerCase().includes('.pdf?')
+})
+const imageUrl = computed(() => {
+  if (!hasImage.value || !selectedAnswerKey.value?.answer_images) return null
+
+  const answerImages = selectedAnswerKey.value.answer_images
+
+  // If it's already a full URL (starts with http), use it directly
+  if (answerImages.startsWith('http')) {
+    return answerImages
+  }
+
+  // Otherwise, generate the full URL using the store method
+  return answerKeysStore.generateAnswerImageUrl(answerImages)
+})
+
+// For PDFs we still need the resolved URL, but we render it with a PDF viewer.
+const pdfUrl = computed(() => (isPdf.value ? imageUrl.value : null))
 
 // Watchers
 watch(model, (isOpen) => {
@@ -209,6 +234,29 @@ const closeDialog = () => {
   model.value = false
 }
 
+const openFullImage = () => {
+  // Only open the full image dialog for actual images.
+  if (imageUrl.value && !isPdf.value) {
+    showFullImageDialog.value = true
+  }
+}
+
+const openPdfInNewTab = () => {
+  if (!pdfUrl.value) return
+  window.open(pdfUrl.value, '_blank')
+}
+
+const downloadPdf = () => {
+  if (!pdfUrl.value) return
+  const a = document.createElement('a')
+  a.href = pdfUrl.value
+  a.download = `${(selectedAnswerKey.value?.title || 'answer-key')
+    .replace(/[^a-z0-9]/gi, '_')
+    .toLowerCase()}.pdf`
+  a.target = '_blank'
+  a.click()
+}
+
 const updateNumberOfQuestions = (newCount: string | number) => {
   const count = typeof newCount === 'string' ? parseInt(newCount) || 1 : newCount
   numberOfQuestions.value = Math.max(1, Math.min(100, count))
@@ -272,14 +320,123 @@ const removeSelectedAnswers = () => {
           <div v-if="selectedAnswerKey" class="mb-4">
             <v-alert type="info" variant="tonal" class="mb-4">
               <v-row no-gutters>
-                <v-col cols="12">
+                <v-col cols="12" md="6">
                   <strong>Title:</strong> {{ selectedAnswerKey.title }}
+                </v-col>
+                <v-col cols="12" md="6">
+                  <strong>Status:</strong>
+                  <v-chip
+                    :color="selectedAnswerKey.is_active ? 'success' : 'error'"
+                    size="small"
+                    class="ml-2"
+                  >
+                    {{ selectedAnswerKey.is_active ? 'Active' : 'Inactive' }}
+                  </v-chip>
                 </v-col>
                 <v-col cols="12" v-if="selectedAnswerKey.description">
                   <strong>Description:</strong> {{ selectedAnswerKey.description }}
                 </v-col>
               </v-row>
             </v-alert>
+          </div>
+
+          <!-- Answer Key Image Preview -->
+          <div class="mb-6">
+            <v-card variant="outlined">
+              <v-card-title class="text-h6">
+                <v-icon class="mr-2">mdi-image</v-icon>
+                Answer Key Image
+              </v-card-title>
+              <v-card-text>
+                <div v-if="hasImage && imageUrl && !isPdf" class="text-center">
+                  <v-hover v-slot="{ isHovering, props: hoverProps }">
+                    <v-img
+                      v-bind="hoverProps"
+                      :src="imageUrl"
+                      :alt="selectedAnswerKey?.title"
+                      max-height="400"
+                      contain
+                      class="mx-auto cursor-pointer clickable-image"
+                      :class="{ 'image-hover': isHovering }"
+                      @click="openFullImage"
+                    >
+                    <template v-slot:placeholder>
+                      <v-row
+                        class="fill-height ma-0"
+                        align="center"
+                        justify="center"
+                      >
+                        <v-progress-circular
+                          indeterminate
+                          color="primary"
+                        />
+                      </v-row>
+                    </template>
+                    <template v-slot:error>
+                      <v-row
+                        class="fill-height ma-0"
+                        align="center"
+                        justify="center"
+                      >
+                        <v-icon size="48" color="error">mdi-alert-circle</v-icon>
+                        <div class="text-body-2 ml-2">Failed to load image</div>
+                      </v-row>
+                    </template>
+                  </v-img>
+                  </v-hover>
+
+                  <div class="text-caption mt-2 text-medium-emphasis">
+                    Click to view fullscreen
+                  </div>
+                </div>
+                <div v-else-if="hasImage && pdfUrl" class="text-center">
+                  <v-alert type="info" variant="tonal" class="mb-3" density="compact">
+                    PDF answer key detected. Preview is shown below.
+                  </v-alert>
+
+                  <div class="pdf-preview mx-auto">
+                    <VuePdfEmbed
+                      :source="pdfUrl"
+                      class="pdf-embed"
+                    />
+                  </div>
+
+                  <div class="mt-3 d-flex justify-center gap-2 flex-wrap">
+                    <v-btn
+                      color="primary"
+                      variant="outlined"
+                      prepend-icon="mdi-open-in-new"
+                      @click="openPdfInNewTab"
+                      size="small"
+                    >
+                      Open PDF
+                    </v-btn>
+                    <v-btn
+                      color="primary"
+                      variant="flat"
+                      prepend-icon="mdi-download"
+                      @click="downloadPdf"
+                      size="small"
+                    >
+                      Download
+                    </v-btn>
+                  </div>
+                </div>
+                <div v-else class="text-center pa-8">
+                  <v-icon size="64" color="grey-lighten-2" class="mb-2">
+                    mdi-image-off
+                  </v-icon>
+                  <div class="text-h6 text-medium-emphasis mb-2">
+                    No Image Available
+                  </div>
+                  <div class="text-body-2 text-medium-emphasis">
+                    <div v-if="!selectedAnswerKey?.answer_images">No image path found</div>
+                    <div v-else>Image path: {{ selectedAnswerKey.answer_images }}</div>
+                    <div v-if="imageUrl">Full URL: {{ imageUrl }}</div>
+                  </div>
+                </div>
+              </v-card-text>
+            </v-card>
           </div>
 
           <!-- Individual Answer Inputs -->
@@ -487,6 +644,13 @@ const removeSelectedAnswers = () => {
         </v-btn>
       </v-card-actions>
     </v-card>
+
+    <!-- Full Image Dialog -->
+    <FullImageDialog
+      v-model="showFullImageDialog"
+      :image-url="imageUrl"
+      :title="selectedAnswerKey?.title || 'Answer Key'"
+    />
   </v-dialog>
 </template>
 
@@ -509,6 +673,21 @@ const removeSelectedAnswers = () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.clickable-image {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.image-hover {
+  transform: scale(1.02);
+  opacity: 0.9;
 }
 
 .answer-grid {
@@ -545,5 +724,17 @@ const removeSelectedAnswers = () => {
 
 .delete-btn:hover {
   opacity: 1;
+}
+
+.pdf-preview {
+  max-height: 400px;
+  overflow: auto;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 8px;
+  background: rgb(var(--v-theme-surface));
+}
+
+.pdf-embed {
+  width: 100%;
 }
 </style>
