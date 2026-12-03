@@ -125,7 +125,7 @@
             </span>
             <v-btn
               variant="text"
-              color="light"
+              color="primary"
               size="small"
               class="ml-1"
               @click="$emit('switch-to-login')"

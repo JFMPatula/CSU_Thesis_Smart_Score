@@ -28,7 +28,7 @@
               :key="social.platform"
               :aria-label="social.label"
               class="me-2"
-              color="on-primary"
+              color="primary"
               icon
               variant="text"
               @click="openLink(social.url)"

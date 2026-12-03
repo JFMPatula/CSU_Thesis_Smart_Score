@@ -40,7 +40,7 @@ function openLink(url: string) {
                 :size="isMobile ? 44 : 64"
                 :class="isMobile ? 'mb-2' : 'mb-3'"
               >
-                <v-icon :icon="footerConfig.icon" :size="isMobile ? 22 : 32" color="white" />
+                <v-icon :icon="footerConfig.icon" :size="isMobile ? 22 : 32" color="on-primary" />
               </v-avatar>
               {{ footerConfig.companyName }}
             </div>
@@ -192,7 +192,7 @@ function openLink(url: string) {
       </v-row>
 
       <!-- Bottom Section with Divider -->
-  <v-divider :class="isMobile ? 'my-2' : 'my-4'" color="rgba(255, 255, 255, 0.2)" />
+  <v-divider :class="isMobile ? 'my-2' : 'my-4'" color="rgba(var(--app-color-text-rgb), 0.2)" />
 
       <v-row justify="center" class="text-center">
         <v-col cols="12">

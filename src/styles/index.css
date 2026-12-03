@@ -23,8 +23,7 @@
 .hero-content-side {
   position: relative;
   width: 60%;
-  background: rgb(var(--v-theme-surface));
-  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 50%, rgb(var(--v-theme-primary)) 100%);
+  background: rgb(var(--v-theme-background));
   display: flex;
   align-items: center;
   padding: 0 5rem;
@@ -42,7 +41,7 @@
   font-size: 3rem;
   font-weight: 800;
   line-height: 1.2;
-  color: rgb(var(--v-theme-on-primary));
+  color: rgb(var(--v-theme-primary));
   margin-bottom: 1rem;
 }
 
@@ -52,13 +51,14 @@
   margin-bottom: 1.5rem;
   text-transform: uppercase;
   letter-spacing: 1px;
+  color: rgb(var(--v-theme-on-surface-variant));
 }
 
 .hero-description {
   font-size: 1rem;
   line-height: 1.6;
-  color: rgb(var(--v-theme-on-primary));
-  opacity: 0.8;
+  color: rgb(var(--v-theme-on-surface-variant));
+  opacity: 0.9;
   margin-bottom: 2.5rem;
 }
 
@@ -77,8 +77,8 @@
 }
 
 .hero-btn-secondary {
-  border: 2px solid rgb(var(--v-theme-on-primary)) !important;
-  color: rgb(var(--v-theme-on-primary)) !important;
+  border: 2px solid rgba(var(--v-theme-primary), 0.5) !important;
+  color: rgb(var(--v-theme-primary)) !important;
   padding: 0 2rem !important;
   height: 48px !important;
   font-weight: 600 !important;
@@ -127,7 +127,7 @@
   width: 100% !important;
   height: 100vh !important;
   clip-path: none !important;
-  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 50%, rgb(var(--v-theme-primary)) 100%) !important;
+  background: rgb(var(--v-theme-background)) !important;
   order: 1;
   padding: 3rem 2rem !important;
   margin-top: 0 !important; /* Remove top margin for mobile */
@@ -146,6 +146,7 @@
   font-size: 2rem !important;
   text-align: center;
   margin-bottom: 1rem !important;
+  color: rgb(var(--v-theme-primary));
 }
 
 .mobile-subtitle {
@@ -153,6 +154,7 @@
   text-align: center;
 
   margin-bottom: 1.5rem !important;
+  color: rgb(var(--v-theme-on-surface-variant));
 }
 
 .mobile-description {
@@ -160,6 +162,7 @@
   text-align: center;
   line-height: 1.6;
   margin-bottom: 2rem !important;
+  color: rgb(var(--v-theme-on-surface-variant));
 }
 
 .mobile-buttons {
@@ -233,7 +236,7 @@
 }
 
 .gradient-text {
-  background: linear-gradient(45deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-secondary)));
+  background: linear-gradient(45deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-on-surface)));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -417,4 +420,65 @@
 
 .landing-view {
   min-height: 100vh;
+}
+
+/* Toast notifications */
+.Vue-Toastification__toast {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
+  border-radius: 12px;
+  background: var(--app-color-surface);
+  color: var(--app-color-text);
+  border: 1px solid var(--app-color-border);
+}
+
+.Vue-Toastification__toast .Vue-Toastification__icon {
+  color: var(--app-color-primary);
+}
+
+.Vue-Toastification__toast--error .Vue-Toastification__icon {
+  color: var(--app-color-error, #ff6b6b);
+}
+
+.Vue-Toastification__toast--info .Vue-Toastification__icon {
+  color: var(--app-color-info, #8ecae6);
+}
+
+.Vue-Toastification__toast--warning .Vue-Toastification__icon {
+  color: var(--app-color-warning, #ffb74d);
+}
+
+.Vue-Toastification__toast--success {
+  border-color: var(--app-color-primary);
+}
+
+.Vue-Toastification__toast--error {
+  border-color: var(--app-color-error, #ff6b6b);
+}
+
+.Vue-Toastification__toast--info {
+  border-color: var(--app-color-info, #8ecae6);
+}
+
+.Vue-Toastification__toast--warning {
+  border-color: var(--app-color-warning, #ffb74d);
+}
+
+.Vue-Toastification__progress-bar {
+  background: var(--app-color-primary);
+}
+
+.Vue-Toastification__close-button {
+  color: var(--app-color-text);
+}
+
+/* Keep content legible on light accent surfaces */
+.bg-primary .text-white,
+.bg-success .text-white,
+.bg-warning .text-white,
+.bg-info .text-white,
+.v-avatar.bg-primary .v-icon,
+.v-avatar.bg-success .v-icon,
+.v-avatar.bg-warning .v-icon,
+.v-avatar.bg-info .v-icon {
+  color: var(--app-color-on-primary) !important;
 }

@@ -179,11 +179,11 @@ const openSample = (sample: 'accepted' | 'rejected') => {
 }
 
 .sample-card.accepted {
-  border-color: rgba(34, 197, 94, 0.35);
+  border-color: rgba(var(--v-theme-success), 0.35);
 }
 
 .sample-card.rejected {
-  border-color: rgba(239, 68, 68, 0.35);
+  border-color: rgba(var(--v-theme-error), 0.35);
 }
 
 .clickable {

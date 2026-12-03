@@ -563,7 +563,7 @@ onMounted(() => {
 
 .answer-key-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 4px 20px rgba(var(--app-color-background-rgb), 0.5) !important;
 }
 
 .answer-key-card .v-card-title {

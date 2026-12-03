@@ -213,7 +213,7 @@ onMounted(() => {
 }
 
 .v-list-group__items {
-  background-color: rgba(0, 0, 0, 0.02);
+  background-color: rgba(var(--app-color-text-rgb), 0.04);
 }
 
 .rounded-lg {
@@ -246,7 +246,7 @@ onMounted(() => {
 .admin-children,
 .organization-children,
 .group-children {
-  background-color: rgba(0, 0, 0, 0.02);
+  background-color: rgba(var(--app-color-text-rgb), 0.04);
   border-radius: 8px;
   padding: 4px 0;
 }

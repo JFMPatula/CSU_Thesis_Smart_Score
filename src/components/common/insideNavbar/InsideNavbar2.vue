@@ -114,7 +114,7 @@
                 <v-icon
                   :icon="navbarConfig.icon"
                   size="24"
-                  color="white"
+                  color="on-primary"
                 />
               </v-avatar>
             </template>
@@ -130,7 +130,7 @@
             <v-icon
               :icon="navbarConfig.icon"
               size="24"
-              color="white"
+              color="on-primary"
             />
           </v-avatar>
         </template>
@@ -213,13 +213,13 @@
               <template #error>
                 <!-- Fallback to avatar with icon if image fails to load -->
                 <v-avatar
-                  :color="navbarConfig.color === 'transparent' ? 'light' : 'primary-darken-1'"
+                  :color="navbarConfig.color === 'transparent' ? 'primary' : 'primary-darken-1'"
                   size="48"
                 >
                   <v-icon
                     :icon="navbarConfig.icon"
                     size="28"
-                    color="white"
+                    color="on-primary"
                   />
                 </v-avatar>
               </template>
@@ -228,13 +228,13 @@
           <template v-else>
             <!-- Default avatar with icon when no logo is configured -->
             <v-avatar
-              :color="navbarConfig.color === 'transparent' ? 'light' : 'primary-darken-1'"
+              :color="navbarConfig.color === 'transparent' ? 'primary' : 'primary-darken-1'"
               size="48"
             >
               <v-icon
                 :icon="navbarConfig.icon"
                 size="28"
-                color="white"
+                color="on-primary"
               />
             </v-avatar>
           </template>
@@ -309,14 +309,9 @@
 
 /* Gradient effect using primary theme color */
 .navbar-gradient {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgba(var(--v-theme-primary), 0.8) 50%,
-    rgba(var(--v-theme-primary), 0.9) 100%
-  ) !important;
+  background: rgba(var(--v-theme-surface), 0.95) !important;
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(var(--v-theme-primary), 0.2);
+  border-bottom: 1px solid rgba(var(--v-theme-outline), 0.15);
 }
 
 /* Smooth drawer animation */

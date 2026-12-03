@@ -302,7 +302,7 @@ watch(() => props.modelValue, (newValue) => {
               <v-chip
                 v-if="isTopPerformer(student)"
                 size="x-small"
-                :color="getStudentRank(student) === 1 ? 'gold' : getStudentRank(student) === 2 ? 'grey' : '#CD7F32'"
+                :color="getStudentRank(student) === 1 ? 'gold' : getStudentRank(student) === 2 ? 'grey' : 'grey-lighten-4'"
                 class="ml-2"
               >
                 {{ getStudentRank(student) }}{{ getRankSuffix(getStudentRank(student) || 0) }}
@@ -344,19 +344,19 @@ watch(() => props.modelValue, (newValue) => {
 
 <style scoped>
 .student-item {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid var(--app-color-border);
   transition: background-color 0.2s ease;
 }
 
 .student-item:hover {
-  background-color: rgba(0, 0, 0, 0.04);
+  background-color: rgba(var(--app-color-text-rgb), 0.04);
 }
 
 .top-performer {
-  background-color: rgba(255, 193, 7, 0.1);
+  background-color: rgba(var(--app-color-primary-rgb), 0.1);
 }
 
 .top-performer:hover {
-  background-color: rgba(255, 193, 7, 0.2);
+  background-color: rgba(var(--app-color-primary-rgb), 0.2);
 }
 </style>

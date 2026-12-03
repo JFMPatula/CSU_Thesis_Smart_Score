@@ -651,7 +651,7 @@ onUnmounted(() => {
 
 .upload-icon {
   transition: all 0.3s ease;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(0 2px 4px rgba(var(--app-color-background-rgb), 0.4));
 }
 
 .dropzone:hover .upload-icon {
@@ -670,11 +670,11 @@ onUnmounted(() => {
 }
 
 .text-primary {
-  color: #1976d2 !important;
+  color: rgb(var(--v-theme-primary)) !important;
 }
 
 .text-error {
-  color: #d32f2f !important;
+  color: rgb(var(--v-theme-error)) !important;
 }
 
 /* Upload progress animation */

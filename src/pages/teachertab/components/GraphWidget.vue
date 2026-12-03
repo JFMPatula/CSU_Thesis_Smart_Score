@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useAnswerKeysStore, type AnswerKey } from '@/stores/answerKeysData'
 import { useStudentsStore, type Student } from '@/stores/studentsData'
 import { getScoreColor } from '@/pages/student/utils/helpers'
+import { palette } from '@/styles/tokens'
 
 const answerKeysStore = useAnswerKeysStore()
 const studentsStore = useStudentsStore()
@@ -103,10 +104,10 @@ const scoreDistributionData = computed(() => {
   const totalNeedsImprovement = quizStatistics.value.reduce((sum, stat) => sum + stat.scoreRanges.needsImprovement, 0)
 
   return [
-    { label: 'Excellent (90-100%)', value: totalExcellent, color: '#4CAF50' },
-    { label: 'Good (80-89%)', value: totalGood, color: '#8BC34A' },
-    { label: 'Satisfactory (70-79%)', value: totalSatisfactory, color: '#FF9800' },
-    { label: 'Needs Improvement (<70%)', value: totalNeedsImprovement, color: '#F44336' }
+    { label: 'Excellent (90-100%)', value: totalExcellent, color: palette.primary },
+    { label: 'Good (80-89%)', value: totalGood, color: palette.info },
+    { label: 'Satisfactory (70-79%)', value: totalSatisfactory, color: palette.warning },
+    { label: 'Needs Improvement (<70%)', value: totalNeedsImprovement, color: palette.error }
   ]
 })
 
@@ -259,7 +260,7 @@ onMounted(async () => {
                       <v-card
                         variant="outlined"
                         class="pa-4 d-flex align-end justify-space-around"
-                        style="height: 280px; background: repeating-linear-gradient(to top, transparent, transparent 69px, #e0e0e0 69px, #e0e0e0 70px);"
+                        style="height: 280px; background: repeating-linear-gradient(to top, transparent, transparent 69px, rgba(var(--app-color-muted-rgb), 0.35) 69px, rgba(var(--app-color-muted-rgb), 0.35) 70px);"
                       >
                         <!-- Bar Items -->
                         <div
@@ -319,7 +320,7 @@ onMounted(async () => {
                       <!-- Grid lines -->
                       <defs>
                         <pattern id="grid" width="80" height="30" patternUnits="userSpaceOnUse">
-                          <path d="M 80 0 L 0 0 0 30" fill="none" stroke="#e0e0e0" stroke-width="1"/>
+                          <path d="M 80 0 L 0 0 0 30" fill="none" :stroke="palette.muted" stroke-width="1"/>
                         </pattern>
                       </defs>
                       <rect width="100%" height="100%" fill="url(#grid)" />
@@ -337,7 +338,7 @@ onMounted(async () => {
                           `${70 + (index * (700 / Math.max(averageScoreChartData.length - 1, 1)))},${280 - (data.value / 100) * 260}`
                         ).join(' ')"
                         fill="none"
-                        stroke="#1976d2"
+                        :stroke="palette.primary"
                         stroke-width="3"
                       />
 
@@ -349,7 +350,7 @@ onMounted(async () => {
                         :cy="280 - (data.value / 100) * 260"
                         r="6"
                         :fill="data.color"
-                        stroke="white"
+                        :stroke="palette.surface"
                         stroke-width="2"
                       />
                     </svg>
@@ -395,13 +396,13 @@ onMounted(async () => {
                         :key="index"
                         :d="generateArcPath(segment, index)"
                         :fill="segment.color"
-                        stroke="white"
+                        :stroke="palette.surface"
                         stroke-width="2"
                       />
                     </g>
                     <!-- Center text -->
-                    <text x="100" y="95" text-anchor="middle" fill="#666" font-size="12">Total</text>
-                    <text x="100" y="115" text-anchor="middle" fill="#333" font-size="16" font-weight="bold">
+                    <text x="100" y="95" text-anchor="middle" :fill="palette.muted" font-size="12">Total</text>
+                    <text x="100" y="115" text-anchor="middle" :fill="palette.text" font-size="16" font-weight="bold">
                       {{ scoreDistributionData.reduce((sum, item) => sum + item.value, 0) }}
                     </text>
                   </svg>
@@ -496,6 +497,6 @@ onMounted(async () => {
 <style scoped>
 .chart-label {
   font-size: 10px;
-  fill: #666;
+  fill: var(--app-color-muted);
 }
 </style>

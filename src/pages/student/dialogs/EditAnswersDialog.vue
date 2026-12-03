@@ -439,7 +439,7 @@ watch(() => props.extractedAnswers, () => {
 }
 
 .answer-item {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid rgba(var(--app-color-text-rgb), 0.12);
 }
 
 .answer-item:last-child {

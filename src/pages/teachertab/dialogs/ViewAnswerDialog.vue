@@ -1033,7 +1033,7 @@ const removeSelectedAnswers = () => {
 
 <style scoped>
 .font-mono {
-  font-family: 'Courier New', monospace;
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
 }
 
 .v-chip-group {

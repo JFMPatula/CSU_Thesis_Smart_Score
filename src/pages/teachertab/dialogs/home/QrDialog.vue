@@ -242,13 +242,13 @@ watch(
   /* background-color: #f5f5f5; */
   border-radius: 8px;
   padding: 16px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--app-color-border);
   min-height: 300px;
 }
 
 .qr-image {
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(var(--app-color-background-rgb), 0.4);
   background-color: white;
   padding: 8px;
 }
@@ -259,7 +259,7 @@ watch(
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #666;
+  color: var(--app-color-text-secondary);
 }
 
 .quiz-info {

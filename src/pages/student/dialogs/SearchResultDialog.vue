@@ -313,13 +313,13 @@ const handleSearchEnter = () => {
 }
 
 .result-item {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid rgba(var(--app-color-text-rgb), 0.12);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .result-item:hover {
-  background-color: rgba(0, 0, 0, 0.04);
+  background-color: rgba(var(--app-color-text-rgb), 0.04);
 }
 
 .result-item:last-child {

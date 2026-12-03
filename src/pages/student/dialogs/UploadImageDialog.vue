@@ -227,7 +227,7 @@ onUnmounted(() => {
 
 <style scoped>
 .drop-zone {
-  border: 2px dashed #ccc;
+  border: 2px dashed var(--app-color-muted);
   border-radius: 12px;
   padding: 3rem 2rem;
   text-align: center;
@@ -237,12 +237,12 @@ onUnmounted(() => {
 }
 
 .drop-zone:hover {
-  border-color: #F77F00;
+  border-color: rgb(var(--v-theme-primary));
 
 }
 
 .drop-zone-active {
-  border-color: #F77F00;
+  border-color: rgb(var(--v-theme-primary));
 
   border-width: 3px;
 }

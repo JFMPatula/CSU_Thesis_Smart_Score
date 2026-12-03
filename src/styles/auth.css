@@ -17,8 +17,7 @@
 .auth-form-section {
   position: relative;
   width: 55%;
-  background: rgb(var(--v-theme-primary));
-  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 70%, rgb(var(--v-theme-primary)) 100%);
+  background: rgb(var(--v-theme-background));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -63,7 +62,7 @@
   backdrop-filter: blur(10px);
   border-radius: 16px !important;
   border: 1px solid rgba(var(--v-theme-outline-variant), 0.3);
-  box-shadow: 0 8px 32px rgba(var(--v-theme-shadow), 0.15) !important;
+  box-shadow: 0 8px 32px rgba(var(--app-color-background-rgb), 0.5) !important;
 }
 
 .auth-back-btn {
@@ -71,14 +70,14 @@
   top: 1.5rem;
   left: 1.5rem;
   z-index: 10;
-  background: rgba(var(--v-theme-on-primary), 0.1) !important;
+  background: rgba(var(--v-theme-on-surface), 0.1) !important;
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(var(--v-theme-on-primary), 0.2) !important;
-  color: rgb(var(--v-theme-on-primary)) !important;
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.2) !important;
+  color: rgb(var(--v-theme-on-surface)) !important;
 }
 
 .auth-back-btn:hover {
-  background: rgba(var(--v-theme-on-primary), 0.2) !important;
+  background: rgba(var(--v-theme-on-surface), 0.2) !important;
 }
 
 /* Quote Styling */
@@ -117,22 +116,22 @@
 
 /* Toggle Button Container */
 .auth-social-container {
-  background: rgba(var(--v-theme-on-primary), 0.05);
+  background: rgba(var(--v-theme-on-surface), 0.05);
   border-radius: 12px;
   padding: 1rem;
   margin-top: 1rem;
-  border: 1px solid rgba(var(--v-theme-on-primary), 0.1);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
 }
 
 .auth-toggle-btn {
-  background: rgba(var(--v-theme-on-primary), 0.1) !important;
-  border: 1px solid rgba(var(--v-theme-on-primary), 0.2) !important;
-  color: rgb(var(--v-theme-on-primary)) !important;
+  background: rgba(var(--v-theme-primary), 0.1) !important;
+  border: 1px solid rgba(var(--v-theme-primary), 0.3) !important;
+  color: rgb(var(--v-theme-primary)) !important;
   backdrop-filter: blur(5px);
 }
 
 .auth-toggle-btn:hover {
-  background: rgba(var(--v-theme-on-primary), 0.15) !important;
+  background: rgba(var(--v-theme-primary), 0.2) !important;
 }
 
 /* Background Patterns */
@@ -143,7 +142,7 @@
   right: -30%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle at center, rgba(var(--v-theme-on-primary), 0.1) 0%, transparent 70%);
+  background: radial-gradient(circle at center, rgba(var(--v-theme-primary), 0.08) 0%, transparent 70%);
   transform: rotate(45deg);
   pointer-events: none;
   z-index: 1;
@@ -177,7 +176,7 @@
   width: 100% !important;
   height: 100vh !important;
   clip-path: none !important;
-  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 70%, rgb(var(--v-theme-primary)) 100%) !important;
+  background: rgb(var(--v-theme-background)) !important;
   padding: 2rem !important;
 }
 
@@ -250,12 +249,12 @@
 
 /* Loading States */
 .auth-loading-overlay {
-  background: linear-gradient(135deg, rgba(var(--v-theme-primary), 0.9) 0%, rgba(var(--v-theme-secondary), 0.9) 100%);
+  background: rgba(var(--v-theme-background), 0.9);
   backdrop-filter: blur(10px);
 }
 
 .auth-loading-content {
-  color: white;
+  color: rgb(var(--v-theme-on-surface));
   text-align: center;
 }
 

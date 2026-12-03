@@ -11,30 +11,16 @@ import { createVuetify } from 'vuetify'
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 
-// Create vuetify instance with minimal initial configuration
-// Theme will be loaded dynamically from external-page.json
+import { createAppTheme } from '@/styles/tokens'
+
+const appTheme = createAppTheme()
+
 const vuetify = createVuetify({
   theme: {
     defaultTheme: 'dark',
     themes: {
-      light: {
-        dark: false,
-        colors: {
-          // Temporary minimal theme - will be replaced by dynamic loading
-          primary: '#1976D2',
-          secondary: '#424242',
-        },
-      },
-      dark: {
-        dark: true,
-        colors: {
-          // Temporary minimal theme - will be replaced by dynamic loading
-          primary: '#2196F3',
-          secondary: '#616161',
-          surface: '#2B304E',
-          background: '#2B304E',
-        },
-      },
+      light: appTheme,
+      dark: appTheme,
     },
   },
 })

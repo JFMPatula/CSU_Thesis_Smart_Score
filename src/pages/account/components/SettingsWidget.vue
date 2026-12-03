@@ -185,7 +185,7 @@ onMounted(() => {
     <v-col cols="12" md="3" class="bg-grey-darken-4">
       <v-card flat class="bg-grey-darken-4 text-white pa-6 fill-height">
         <div class="d-flex align-center mb-4">
-          <v-icon icon="mdi-account-circle" class="mr-2" color="blue-accent-2"></v-icon>
+          <v-icon icon="mdi-account-circle" class="mr-2" color="primary"></v-icon>
           <h3 class="text-h6 font-weight-medium">Current Profile</h3>
           <v-spacer></v-spacer>
           <v-icon icon="mdi-refresh" size="small" class="opacity-75"></v-icon>
@@ -193,7 +193,7 @@ onMounted(() => {
 
         <div class="text-center mb-6">
           <v-avatar size="120" class="mb-4" color="primary">
-            <span class="text-h3 font-weight-bold text-white">
+            <span class="text-h3 font-weight-bold text-on-primary">
               {{ userInitials }}
             </span>
           </v-avatar>
@@ -209,7 +209,7 @@ onMounted(() => {
       <div class="pa-6">
         <!-- Header -->
         <div class="d-flex align-center mb-6">
-          <v-icon icon="mdi-cog" class="mr-3" color="blue-accent-2" size="large"></v-icon>
+          <v-icon icon="mdi-cog" class="mr-3" color="primary" size="large"></v-icon>
           <h2 class="text-h4 font-weight-bold">Profile Settings</h2>
         </div>
 
@@ -217,7 +217,7 @@ onMounted(() => {
         <v-tabs
           v-model="activeTab"
           bg-color="transparent"
-          color="blue-accent-2"
+          color="primary"
           class="mb-6"
         >
           <v-tab
@@ -291,7 +291,7 @@ onMounted(() => {
                 <v-col cols="12">
                   <v-btn
                     type="submit"
-                    color="blue-accent-2"
+                    color="primary"
                     variant="elevated"
                     :loading="savingProfile"
                     :disabled="loading"
@@ -422,7 +422,7 @@ onMounted(() => {
                 <v-col cols="12">
                   <v-btn
                     type="submit"
-                    color="blue-accent-2"
+                    color="primary"
                     variant="elevated"
                     :loading="changingPassword"
                     :disabled="loading || !isPasswordValid || passwordForm.newPassword !== passwordForm.confirmPassword"

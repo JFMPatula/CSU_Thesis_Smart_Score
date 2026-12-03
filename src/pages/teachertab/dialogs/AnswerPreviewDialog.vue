@@ -925,7 +925,7 @@ const closeDialog = () => {
 
 .answer-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(var(--app-color-background-rgb), 0.5);
 }
 
 .border-warning {
@@ -933,11 +933,11 @@ const closeDialog = () => {
 }
 
 .border-error {
-  border-left: 4px solid #F44336 !important; /* Explicit red color */
+  border-left: 4px solid rgb(var(--v-theme-error)) !important;
 }
 
 .border-success {
-  border-left: 4px solid #4CAF50 !important; /* Explicit green color */
+  border-left: 4px solid rgb(var(--v-theme-success)) !important;
 }
 
 pre {

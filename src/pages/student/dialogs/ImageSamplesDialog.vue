@@ -88,7 +88,7 @@ const handleClose = () => emit('update:modelValue', false);
       </v-toolbar>
 
       <v-card-text class="pa-0">
-  <v-tabs v-model="activeTab" grow bg-color="white">
+  <v-tabs v-model="activeTab" grow bg-color="surface">
           <v-tab v-for="t in tabs" :key="t.key">
             {{ t.title }}
           </v-tab>
@@ -163,8 +163,8 @@ const handleClose = () => emit('update:modelValue', false);
 
 .hint {
   padding: 12px 16px;
-  background: #f8fafc;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background: var(--app-color-surface);
+  border-bottom: 1px solid rgba(var(--app-color-muted-rgb), 0.35);
 }
 
 .hint-slider {
@@ -177,7 +177,7 @@ const handleClose = () => emit('update:modelValue', false);
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: #0b1220;
+  background: var(--app-color-background);
 }
 
 .img {

@@ -174,7 +174,7 @@
                     <v-icon
                       :icon="navbarConfig.icon"
                       size="22"
-                      color="white"
+                      color="on-primary"
                     />
                   </v-avatar>
                 </template>
@@ -189,7 +189,7 @@
                 <v-icon
                   :icon="navbarConfig.icon"
                   size="22"
-                  color="white"
+                  color="on-primary"
                 />
               </v-avatar>
             </template>
@@ -353,7 +353,7 @@
                       <v-icon
                         :icon="navbarConfig.icon"
                         size="24"
-                        color="white"
+                        color="on-primary"
                       />
                     </v-avatar>
                   </template>
@@ -368,7 +368,7 @@
                   <v-icon
                     :icon="navbarConfig.icon"
                     size="24"
-                    color="white"
+                    color="on-primary"
                   />
                 </v-avatar>
               </template>

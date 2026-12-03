@@ -6,7 +6,7 @@ export function createDynamicThemeConfig (themeConfig: ThemeConfig) {
   const { primaryColor, secondaryColor } = themeConfig
 
   return {
-    defaultTheme: 'light',
+    defaultTheme: 'dark',
     themes: {
       light: createLightTheme(primaryColor, secondaryColor),
       dark: createDarkTheme(primaryColor, secondaryColor),
@@ -19,7 +19,7 @@ export async function createDynamicThemeConfigFromExternal () {
   const { primary, secondary } = await getColorsFromExternal()
 
   return {
-    defaultTheme: 'light',
+    defaultTheme: 'dark',
     themes: {
       light: createLightTheme(primary, secondary),
       dark: createDarkTheme(primary, secondary),
@@ -32,7 +32,7 @@ export async function getThemeConfig () {
   try {
     const themes = await createDynamicThemes()
     return {
-      defaultTheme: 'light',
+      defaultTheme: 'dark',
       themes,
     }
   } catch (error) {

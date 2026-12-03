@@ -128,7 +128,7 @@ const toggleCollapse = () => {
         <!-- Tab Content -->
         <div class="tab-content">
           <v-icon
-            :color="activeSection === section.id ? 'white' : section.color"
+            :color="activeSection === section.id ? 'on-primary' : section.color"
             :size="$vuetify.display.mobile && isCollapsed ? 14 : 20"
             class="tab-icon"
           >
@@ -150,7 +150,7 @@ const toggleCollapse = () => {
       elevation="2"
       rounded="0"
     >
-      <v-icon :size="$vuetify.display.mobile ? 14 : 18" color="grey-darken-1">
+      <v-icon :size="$vuetify.display.mobile ? 14 : 18" color="primary">
         {{ isCollapsed ? 'mdi-chevron-left' : 'mdi-chevron-right' }}
       </v-icon>
     </v-btn>
@@ -190,33 +190,33 @@ const toggleCollapse = () => {
   border: 1px solid var(--tab-color);
   border-right: none;
   overflow: hidden;
-  box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: -2px 2px 8px rgba(var(--app-color-background-rgb), 0.5);
   backdrop-filter: blur(10px);
 }
 
 /* Color variations for different sections */
 .tab-primary {
-  --tab-color: rgb(25, 118, 210);
-  --tab-color-light: rgba(25, 118, 210, 0.1);
-  --tab-color-rgb: 25, 118, 210;
+  --tab-color: rgb(var(--v-theme-primary));
+  --tab-color-light: rgba(var(--v-theme-primary), 0.1);
+  --tab-color-rgb: var(--v-theme-primary);
 }
 
 .tab-success {
-  --tab-color: rgb(76, 175, 80);
-  --tab-color-light: rgba(76, 175, 80, 0.1);
-  --tab-color-rgb: 76, 175, 80;
+  --tab-color: rgb(var(--v-theme-success));
+  --tab-color-light: rgba(var(--v-theme-success), 0.1);
+  --tab-color-rgb: var(--v-theme-success);
 }
 
 .tab-info {
-  --tab-color: rgb(3, 169, 244);
-  --tab-color-light: rgba(3, 169, 244, 0.1);
-  --tab-color-rgb: 3, 169, 244;
+  --tab-color: rgb(var(--v-theme-info));
+  --tab-color-light: rgba(var(--v-theme-info), 0.1);
+  --tab-color-rgb: var(--v-theme-info);
 }
 
 .tab-warning {
-  --tab-color: rgb(255, 152, 0);
-  --tab-color-light: rgba(255, 152, 0, 0.1);
-  --tab-color-rgb: 255, 152, 0;
+  --tab-color: rgb(var(--v-theme-warning));
+  --tab-color-light: rgba(var(--v-theme-warning), 0.1);
+  --tab-color-rgb: var(--v-theme-warning);
 }
 
 /* Collapsed state styles - more transparent and compact */
@@ -256,13 +256,13 @@ const toggleCollapse = () => {
 /* Normal expanded state styles - icons only */
 .folder-tab:not(.collapsed):hover {
   transform: translateX(-6px) scale(1.02);
-  box-shadow: -3px 3px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: -3px 3px 12px rgba(var(--app-color-background-rgb), 0.45);
 }
 
 .folder-tab:not(.collapsed).active {
   background: linear-gradient(135deg, var(--tab-color), var(--tab-color-dark, var(--tab-color)));
   transform: translateX(-8px) scale(1.05);
-  box-shadow: -4px 4px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: -4px 4px 16px rgba(var(--app-color-background-rgb), 0.5);
 }
 
 .tab-content {
@@ -302,7 +302,7 @@ const toggleCollapse = () => {
 
 .folder-tab.active .tab-edge {
   width: 4px;
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(var(--app-color-background-rgb), 0.8);
 }
 
 .collapse-btn-visual {
@@ -310,16 +310,16 @@ const toggleCollapse = () => {
   width: 32px !important;
   height: 32px !important;
   border-radius: 50% 0 0 50% !important;
-  background: rgba(255, 255, 255, 0.9) !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  background: var(--app-color-surface) !important;
+  border: 1px solid var(--app-color-border) !important;
   transition: all 0.3s ease !important;
   cursor: pointer;
 }
 
 .collapse-btn-visual:hover {
-  background: rgba(255, 255, 255, 1) !important;
+  background: var(--app-color-surface) !important;
   transform: translateX(-2px);
-  box-shadow: -3px 3px 10px rgba(0, 0, 0, 0.12) !important;
+  box-shadow: -3px 3px 10px rgba(var(--app-color-background-rgb), 0.4) !important;
 }
 
 /* Collapsed state for button */
@@ -420,19 +420,21 @@ const toggleCollapse = () => {
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
   .collapse-btn-visual {
-    background: rgba(30, 30, 30, 0.9);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: var(--app-color-surface);
+    border-color: var(--app-color-border);
   }
 
   .collapse-btn-visual:hover {
-    background: rgba(30, 30, 30, 1);
-  }  .folder-tab {
-    box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.3);
+    background: var(--app-color-surface);
+  }
+
+  .folder-tab {
+    box-shadow: -2px 2px 8px rgba(var(--app-color-background-rgb), 0.5);
   }
 
   .folder-tab:hover,
   .folder-tab.active {
-    box-shadow: -6px 6px 20px rgba(0, 0, 0, 0.4);
+    box-shadow: -6px 6px 20px rgba(var(--app-color-background-rgb), 0.6);
   }
 }
 </style>

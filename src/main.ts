@@ -13,9 +13,9 @@ import App from './App.vue'
 // Composables
 import { createApp } from 'vue'
 // Styles
-import 'unfonts.css'
 import '@/styles/index.css'
 import '@/styles/auth.css'
+import '@/styles/typography.css'
 
 const app = createApp(App)
 

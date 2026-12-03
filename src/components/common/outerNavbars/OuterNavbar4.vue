@@ -160,7 +160,7 @@
                   <v-icon
                     :icon="navbarConfig.icon"
                     :size="mobile ? 20 : 26"
-                    color="white"
+                    color="on-primary"
                   />
                 </v-avatar>
               </template>
@@ -176,7 +176,7 @@
               <v-icon
                 :icon="navbarConfig.icon"
                 :size="mobile ? 20 : 26"
-                color="white"
+                color="on-primary"
               />
             </v-avatar>
           </template>
@@ -292,7 +292,7 @@
                   <v-icon
                     :icon="navbarConfig.icon"
                     :size="mobile ? 28 : 32"
-                    color="white"
+                    color="on-primary"
                   />
                 </v-avatar>
               </template>
@@ -309,7 +309,7 @@
               <v-icon
                 :icon="navbarConfig.icon"
                 :size="mobile ? 28 : 32"
-                color="white"
+                color="on-primary"
               />
             </v-avatar>
           </template>
@@ -567,8 +567,8 @@
   bottom: 0;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.05) 100%
+    rgba(var(--app-color-text-rgb), 0.1) 0%,
+    rgba(var(--app-color-text-rgb), 0.05) 100%
   );
   pointer-events: none;
 }

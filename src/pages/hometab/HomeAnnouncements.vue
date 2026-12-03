@@ -85,13 +85,13 @@
               <div class="content-wrapper">
                 <!-- Badge -->
                 <div class="mb-3">
-                  <v-chip
-                    color="white"
-                    text-color="primary"
-                    variant="elevated"
-                    size="small"
-                    class="mb-2"
-                  >
+              <v-chip
+                color="primary"
+                text-color="on-primary"
+                variant="elevated"
+                size="small"
+                class="mb-2"
+              >
                     <v-icon start icon="mdi-bullhorn" />
                     Announcement
                   </v-chip>
@@ -116,12 +116,12 @@
                     </span>
                   </div>
 
-                  <v-btn
-                    variant="elevated"
-                    color="white"
-                    size="small"
-                    @click.stop="viewAnnouncement(announcement)"
-                  >
+            <v-btn
+              variant="elevated"
+              color="primary"
+              size="small"
+              @click.stop="viewAnnouncement(announcement)"
+            >
                     Read More
                     <v-icon end icon="mdi-arrow-right" />
                   </v-btn>
@@ -352,9 +352,9 @@ onMounted(async () => {
   bottom: 0;
   background: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.2) 0%,
-    rgba(0, 0, 0, 0.6) 70%,
-    rgba(0, 0, 0, 0.8) 100%
+    rgba(var(--app-color-background-rgb), 0.2) 0%,
+    rgba(var(--app-color-background-rgb), 0.6) 70%,
+    rgba(var(--app-color-background-rgb), 0.8) 100%
   );
 }
 
@@ -365,18 +365,18 @@ onMounted(async () => {
 }
 
 .content-wrapper {
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(var(--app-color-background-rgb), 0.3);
   border-radius: 12px;
   padding: 24px;
   backdrop-filter: blur(10px);
 }
 
 .slide-title {
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 4px rgba(var(--app-color-background-rgb), 0.5);
 }
 
 .slide-description {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 2px rgba(var(--app-color-background-rgb), 0.5);
 }
 
 .line-clamp-3 {
@@ -439,7 +439,7 @@ onMounted(async () => {
 
 :deep(.v-btn--icon) {
   backdrop-filter: blur(10px);
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(var(--app-color-text-rgb), 0.2);
 }
 
 /* Responsive design */
