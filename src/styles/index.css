@@ -23,7 +23,9 @@
 .hero-content-side {
   position: relative;
   width: 60%;
-  background: rgb(var(--v-theme-background));
+  background:
+    radial-gradient(1100px 680px at 12% 18%, rgba(var(--v-theme-primary), 0.08), transparent 60%),
+    rgb(var(--v-theme-background));
   display: flex;
   align-items: center;
   padding: 0 5rem;
@@ -39,7 +41,7 @@
 
 .hero-title {
   font-size: 3rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   color: rgb(var(--v-theme-primary));
   margin-bottom: 1rem;
@@ -47,10 +49,9 @@
 
 .hero-subtitle {
   font-size: 1.5rem;
-  font-weight: 400;
+  font-weight: 500;
+  line-height: 1.4;
   margin-bottom: 1.5rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   color: rgb(var(--v-theme-on-surface-variant));
 }
 
@@ -329,8 +330,8 @@
 
 .feature-card {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid rgba(var(--v-theme-outline), 0.08);
-  background: rgba(var(--v-theme-surface), 1);
+  border: 1px solid rgba(var(--app-color-border-rgb), 0.2);
+  background: rgb(var(--v-theme-surface-light));
 }
 
 .feature-card:hover {
@@ -491,4 +492,50 @@
 
 .v-snackbar.bg-error .v-btn {
   color: var(--app-color-on-primary) !important;
+}
+
+/* Surfaces, focus, and native controls */
+::selection {
+  background: var(--app-color-primary);
+  color: var(--app-color-on-primary);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(var(--app-color-primary-rgb), 0.7);
+  outline-offset: 2px;
+}
+
+.v-card:not(.v-card--flat) {
+  border: 1px solid rgba(var(--app-color-border-rgb), 0.22);
+}
+
+.v-field--variant-filled,
+.v-field--variant-solo-filled,
+.v-field--variant-solo-inverted {
+  background-color: rgb(var(--v-theme-surface-variant));
+}
+
+.v-input--error .v-field--variant-filled {
+  background-color: rgba(var(--app-color-error-rgb), 0.12);
+}
+
+* {
+  scrollbar-color: rgba(var(--app-color-border-rgb), 0.8) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--app-color-border-rgb), 0.8);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

@@ -37,7 +37,7 @@
           class="announcement-detail-image"
         >
           <template v-slot:error>
-            <div class="d-flex align-center justify-center fill-height bg-grey-lighten-3">
+            <div class="d-flex align-center justify-center fill-height bg-surface-light">
               <v-icon
                 icon="mdi-image-broken-variant"
                 size="64"

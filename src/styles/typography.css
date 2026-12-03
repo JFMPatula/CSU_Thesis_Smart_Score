@@ -6,6 +6,15 @@ body,
   font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
 }
 
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: rgb(var(--v-theme-background));
+  color: rgb(var(--v-theme-on-surface));
+}
+
 .v-application {
   font-size: var(--app-text-body, 15px);
   color: rgb(var(--v-theme-on-surface));
@@ -14,73 +23,130 @@ body,
 
 h1,
 .text-h1 {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: var(--app-text-h1, 48px) !important;
-  font-weight: 600 !important;
-  line-height: 1.2 !important;
-  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif) !important;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 h2,
 .text-h2 {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: var(--app-text-h2, 32px) !important;
-  font-weight: 700 !important;
-  line-height: 1.2 !important;
-  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif) !important;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 h3,
 .text-h3 {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: var(--app-text-h3, 24px) !important;
-  font-weight: 500 !important;
-  line-height: 1.3 !important;
-  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif) !important;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 h4,
 .text-h4 {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: var(--app-text-h4, 22px) !important;
-  font-weight: 700 !important;
-  line-height: 1.3 !important;
-  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif) !important;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
+h5,
 .text-h5 {
-  font-size: var(--app-text-h5, 18px) !important;
-  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif) !important;
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: var(--app-text-h5, 20px) !important;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
+h6,
 .text-h6 {
-  font-size: var(--app-text-h6, 15px) !important;
-  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif) !important;
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: var(--app-text-h6, 16px) !important;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-.text-subtitle-1,
+.text-subtitle-1 {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 16px !important;
+  font-weight: 600;
+}
+
+.text-subtitle-2 {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14px !important;
+  font-weight: 600;
+}
+
 .text-body-1 {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: var(--app-text-body, 15px) !important;
 }
 
-.text-subtitle-2,
 .text-body-2 {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
   font-size: var(--app-text-body-small, 14px) !important;
 }
 
-.text-caption,
+.text-button {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15px !important;
+  font-weight: 600;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+}
+
+.text-caption {
+  font-size: var(--app-text-caption, 12px) !important;
+  letter-spacing: 0.01em !important;
+}
+
 .text-overline {
-  font-size: var(--app-text-caption, 11px) !important;
+  font-size: var(--app-text-caption, 12px) !important;
+  font-weight: 500;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
 }
 
 .v-btn {
-  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif) !important;
-  font-size: var(--app-text-button, 20px) !important;
-  font-weight: 700 !important;
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: var(--app-text-button, 16px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.v-btn--size-large {
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .v-btn--size-small {
-  font-size: var(--app-text-body, 15px) !important;
+  font-size: var(--app-text-body-small, 14px);
 }
 
 .v-btn--size-x-small {
-  font-size: var(--app-text-label, 13px) !important;
+  font-size: var(--app-text-label, 13px);
+}
+
+.v-field__input,
+.v-field input,
+.v-field textarea,
+input,
+textarea,
+select,
+.v-alert-title,
+.v-card-title,
+.v-list-item-title,
+.v-list-item-subtitle,
+.v-expansion-panel-title,
+.v-toolbar-title,
+.v-snackbar__content,
+.v-tab {
+  font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
 }
 
 .v-label,
@@ -92,5 +158,5 @@ h4,
 .text-overline,
 .v-tooltip__content,
 .v-badge__badge {
-  font-family: var(--app-font-label, 'Jost', sans-serif) !important;
+  font-family: var(--app-font-label, 'Jost', sans-serif);
 }
