@@ -351,7 +351,7 @@ watch(logs, () => {
                     <v-progress-circular
                       v-if="isLoading"
                       indeterminate
-                      color="white"
+                      color="on-primary"
                       size="16"
                       width="2"
                     ></v-progress-circular>

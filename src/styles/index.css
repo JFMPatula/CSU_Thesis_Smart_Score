@@ -476,9 +476,19 @@
 .bg-success .text-white,
 .bg-warning .text-white,
 .bg-info .text-white,
+.bg-error .text-white,
 .v-avatar.bg-primary .v-icon,
 .v-avatar.bg-success .v-icon,
 .v-avatar.bg-warning .v-icon,
-.v-avatar.bg-info .v-icon {
+.v-avatar.bg-info .v-icon,
+.v-avatar.bg-error .v-icon {
+  color: var(--app-color-on-primary) !important;
+}
+
+.v-snackbar.bg-error {
+  color: var(--app-color-on-primary);
+}
+
+.v-snackbar.bg-error .v-btn {
   color: var(--app-color-on-primary) !important;
 }
