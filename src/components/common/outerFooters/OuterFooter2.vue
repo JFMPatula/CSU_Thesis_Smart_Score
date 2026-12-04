@@ -196,7 +196,7 @@ function openLink(url: string) {
       </v-row>
 
       <!-- Bottom Section with Divider -->
-  <v-divider :class="isMobile ? 'my-2' : 'my-4'" color="rgba(var(--app-color-text-rgb), 0.2)" />
+  <v-divider :class="isMobile ? 'my-2' : 'my-4'" color="rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15))" />
 
       <v-row justify="center" class="text-center">
         <v-col cols="12">

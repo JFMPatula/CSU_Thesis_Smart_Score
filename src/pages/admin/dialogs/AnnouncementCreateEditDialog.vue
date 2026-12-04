@@ -420,7 +420,7 @@ const removeImage = async () => {
 .upload-area {
   cursor: pointer;
   transition: all 0.3s ease;
-  border: 2px dashed rgb(var(--v-theme-on-surface-variant));
+  border: 2px dashed rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
   background-color: rgba(var(--v-theme-surface-variant), 0.1);
 }
 
@@ -436,6 +436,6 @@ const removeImage = async () => {
 }
 
 .v-img {
-  border: 1px solid rgba(var(--v-theme-outline), 0.2);
+  border: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
 }
 </style>

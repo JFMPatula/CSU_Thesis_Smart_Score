@@ -61,7 +61,7 @@
   background: rgba(var(--v-theme-surface), 0.95) !important;
   backdrop-filter: blur(10px);
   border-radius: 16px !important;
-  border: 1px solid rgba(var(--v-theme-outline-variant), 0.3);
+  border: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
   box-shadow: 0 8px 32px rgba(var(--app-color-shadow-rgb), 0.3) !important;
 }
 
@@ -72,7 +72,7 @@
   z-index: 10;
   background: rgba(var(--v-theme-on-surface), 0.1) !important;
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.2) !important;
+  border: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6)) !important;
   color: rgb(var(--v-theme-on-surface)) !important;
 }
 
@@ -102,15 +102,15 @@
 .auth-quote-author {
   font-size: 1.1rem !important;
   font-weight: 500 !important;
-  color: rgb(var(--v-theme-on-surface-variant)) !important;
-  opacity: 0.8;
+  color: rgba(var(--app-color-secondary-text-rgb), var(--app-color-secondary-text-alpha, 0.6)) !important;
+  opacity: 1;
 }
 
 .auth-quote-motivational {
   font-size: 1rem !important;
   margin-top: 1.5rem !important;
-  color: rgb(var(--v-theme-on-surface-variant)) !important;
-  opacity: 0.7;
+  color: rgba(var(--app-color-secondary-text-rgb), var(--app-color-secondary-text-alpha, 0.6)) !important;
+  opacity: 1;
   font-style: italic;
 }
 
@@ -120,18 +120,18 @@
   border-radius: 12px;
   padding: 1rem;
   margin-top: 1rem;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+  border: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
 }
 
 .auth-toggle-btn {
-  background: rgba(var(--app-color-primary-text-rgb), 0.1) !important;
-  border: 1px solid rgba(var(--app-color-primary-text-rgb), 0.3) !important;
+  background: rgba(var(--app-color-primary-rgb), 0.1) !important;
+  border: 1px solid rgba(var(--app-color-primary-rgb), 0.6) !important;
   color: var(--app-color-primary-text) !important;
   backdrop-filter: blur(5px);
 }
 
 .auth-toggle-btn:hover {
-  background: rgba(var(--app-color-primary-text-rgb), 0.2) !important;
+  background: rgba(var(--app-color-primary-rgb), 0.2) !important;
 }
 
 /* Background Patterns */

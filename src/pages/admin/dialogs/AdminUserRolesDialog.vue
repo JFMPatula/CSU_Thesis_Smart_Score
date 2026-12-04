@@ -306,7 +306,7 @@ const handleDelete = () => {
   background-color: rgba(var(--v-theme-surface), 0.8) !important;
   font-weight: 500;
   cursor: pointer;
-  border: 1px solid rgba(var(--v-border-color), 0.2);
+  border: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
 }
 
 .group-header:hover {

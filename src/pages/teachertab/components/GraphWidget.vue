@@ -282,7 +282,7 @@ onMounted(async () => {
                       <v-card
                         variant="outlined"
                         class="pa-4 d-flex align-end justify-space-around"
-                        style="height: 280px; background: repeating-linear-gradient(to top, transparent, transparent 69px, rgba(var(--app-color-muted-rgb), 0.35) 69px, rgba(var(--app-color-muted-rgb), 0.35) 70px);"
+                        style="height: 280px; background: repeating-linear-gradient(to top, transparent, transparent 69px, rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15)) 69px, rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15)) 70px);"
                       >
                         <!-- Bar Items -->
                         <div

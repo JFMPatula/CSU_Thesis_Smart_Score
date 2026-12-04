@@ -385,7 +385,7 @@
 .top-navbar {
   backdrop-filter: blur(8px);
   background: rgba(var(--v-theme-surface), 0.95) !important;
-  border-bottom: 1px solid rgba(var(--v-theme-outline), 0.1);
+  border-bottom: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -463,7 +463,7 @@
 /* Mobile CTA Item Styling */
 .mobile-cta-item {
   background: rgba(var(--v-theme-primary), 0.1) !important;
-  border: 1px solid rgba(var(--v-theme-primary), 0.2);
+  border: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
   font-weight: 600;
 }
 
@@ -506,7 +506,7 @@
 /* Dark Mode Adjustments */
 .v-theme--dark .top-navbar {
   background: rgba(var(--v-theme-surface), 0.9) !important;
-  border-color: rgba(var(--v-theme-outline), 0.15);
+  border-color: rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
 }
 
 .v-theme--dark .top-navbar:hover {

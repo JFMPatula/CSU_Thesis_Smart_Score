@@ -1042,7 +1042,7 @@ const removeSelectedAnswers = () => {
 }
 
 .v-table {
-  border: 1px solid rgb(var(--v-theme-surface-variant));
+  border: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
   border-radius: 4px;
 }
 
@@ -1119,7 +1119,7 @@ const removeSelectedAnswers = () => {
 .dropzone {
   position: relative;
   min-height: 240px;
-  border: 2px dashed rgb(var(--v-theme-outline));
+  border: 2px dashed rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
   border-radius: 12px;
   background: rgba(var(--v-theme-surface), 0.8);
   cursor: pointer;
