@@ -164,7 +164,7 @@ const handleClose = () => emit('update:modelValue', false);
 .hint {
   padding: 12px 16px;
   background: var(--app-color-surface);
-  border-bottom: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
+  border-bottom: 1px solid rgba(var(--app-color-muted-rgb), 0.35);
 }
 
 .hint-slider {

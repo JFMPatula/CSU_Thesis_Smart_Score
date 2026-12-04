@@ -212,7 +212,7 @@ const editAnnouncement = () => {
   bottom: 0;
   z-index: 10;
   background: rgb(var(--v-theme-surface));
-  border-top: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
+  border-top: 1px solid rgba(var(--v-border-color), 0.12);
   box-shadow: 0 -2px 4px rgba(var(--app-color-shadow-rgb), 0.5);
 }
 

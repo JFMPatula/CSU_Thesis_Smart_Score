@@ -394,7 +394,7 @@ const handleClose = () => {
 }
 
 .result-item {
-  border-bottom: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
+  border-bottom: 1px solid rgba(var(--app-color-text-rgb), 0.12);
 }
 
 .result-item:last-child {

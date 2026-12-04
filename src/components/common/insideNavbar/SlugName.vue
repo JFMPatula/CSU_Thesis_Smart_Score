@@ -139,7 +139,7 @@ async function handleLogout() {
 }
 
 .user-dropdown-card {
-  border: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
+  border: 1px solid rgba(var(--v-theme-outline), 0.12);
   backdrop-filter: blur(8px);
   background: rgba(var(--v-theme-surface), 0.95) !important;
 }
@@ -166,12 +166,12 @@ async function handleLogout() {
 /* Dark mode adjustments */
 .v-theme--dark .user-dropdown-card {
   background: rgba(var(--v-theme-surface-bright), 0.95) !important;
-  border-color: rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
+  border-color: rgba(var(--v-theme-outline), 0.2);
 }
 
 /* Focus states for accessibility */
 .user-avatar-btn:focus {
-  outline: 2px solid var(--app-color-primary);
+  outline: 2px solid rgba(var(--v-theme-primary), 0.5);
   outline-offset: 2px;
 }
 

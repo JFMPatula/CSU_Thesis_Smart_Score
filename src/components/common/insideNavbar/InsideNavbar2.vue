@@ -311,7 +311,7 @@
 .navbar-gradient {
   background: rgba(var(--v-theme-surface), 0.95) !important;
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
+  border-bottom: 1px solid rgba(var(--v-theme-outline), 0.15);
 }
 
 /* Smooth drawer animation */

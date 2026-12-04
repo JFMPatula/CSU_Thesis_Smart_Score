@@ -548,7 +548,7 @@ onUnmounted(() => {
 .no-image-placeholder {
   height: 200px;
   background: rgba(var(--v-theme-surface-variant), 0.3);
-  border-bottom: 1px solid rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
 }
 
 .announcement-image {

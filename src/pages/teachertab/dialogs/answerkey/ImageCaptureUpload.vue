@@ -584,7 +584,7 @@ onUnmounted(() => {
 
 /* Dropzone Styles */
 .dropzone {
-  border: 3px dashed rgba(var(--app-color-border-rgb), var(--app-color-border-alpha, 0.6));
+  border: 3px dashed rgb(var(--v-theme-outline));
   border-radius: 16px;
   padding: 48px 24px;
   text-align: center;

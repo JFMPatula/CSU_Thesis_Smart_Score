@@ -36,8 +36,8 @@
   "author": "Jean and Cathy",
   "lastUpdated": "2026-03-19",
   "theme": {
-    "primaryColor": "#C9F31D",
-    "secondaryColor": "#1C2A06"
+    "primaryColor": "#d5ff5f",
+    "secondaryColor": "#2d2d36"
   },
   "ui": {
     "showNavbar": true,

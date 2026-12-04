@@ -329,7 +329,7 @@ onMounted(async () => {
 .announcement-slide:not(.has-image) {
   background:
     radial-gradient(120% 130% at 0% 0%, rgba(var(--v-theme-primary), 0.3), transparent 55%),
-    linear-gradient(135deg, rgb(var(--v-theme-surface-light)), rgb(var(--v-theme-surface)));
+    linear-gradient(135deg, #2a2a33, #1b1b21);
 }
 
 .slide-background {
@@ -438,7 +438,7 @@ onMounted(async () => {
 
 :deep(.v-btn--icon) {
   backdrop-filter: blur(10px);
-  background: rgba(var(--app-color-border-rgb), var(--app-color-divider-alpha, 0.15));
+  background: rgba(var(--app-color-text-rgb), 0.2);
 }
 
 /* Responsive design */

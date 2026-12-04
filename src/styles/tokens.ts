@@ -39,22 +39,22 @@ export interface AppPalette {
 }
 
 export const darkPalette: AppPalette = {
-  background: '#0B0B0B',
-  surface: '#1C2A06',
-  surfaceLight: '#243607',
-  surfaceBright: '#2C4209',
-  surfaceVariant: '#223208',
-  primary: '#C9F31D',
-  primaryText: '#C9F31D',
-  onPrimary: '#0B0B0B',
-  text: '#F6FFD9',
-  secondaryText: '#F6FFD9',
-  muted: '#F6FFD9',
-  border: '#F6FFD9',
-  error: '#FF6B6B',
-  warning: '#FFB74D',
-  info: '#8ECAE6',
-  success: '#C9F31D',
+  background: '#1e1e25',
+  surface: '#2d2d36',
+  surfaceLight: '#353540',
+  surfaceBright: '#3a3a45',
+  surfaceVariant: '#383842',
+  primary: '#d5ff5f',
+  primaryText: '#d5ff5f',
+  onPrimary: '#1e1e25',
+  text: '#f3f3f3',
+  secondaryText: '#bababa',
+  muted: '#656566',
+  border: '#656566',
+  error: '#ff6b6b',
+  warning: '#ffb74d',
+  info: '#8ecae6',
+  success: '#d5ff5f',
 }
 
 export const lightPalette: AppPalette = {
@@ -63,9 +63,9 @@ export const lightPalette: AppPalette = {
   surfaceLight: '#f7f9f1',
   surfaceBright: '#ffffff',
   surfaceVariant: '#e9ecdf',
-  primary: '#C9F31D',
+  primary: '#d5ff5f',
   primaryText: '#4c5a00',
-  onPrimary: '#0B0B0B',
+  onPrimary: '#1e1e25',
   text: '#1b1d16',
   secondaryText: '#4f5347',
   muted: '#6b7060',
@@ -82,8 +82,6 @@ export const palettes: Record<AppThemeName, AppPalette> = {
 }
 
 export const palette = darkPalette
-export const limeText60 = 'rgba(246, 255, 217, 0.60)'
-export const limeText15 = 'rgba(246, 255, 217, 0.15)'
 
 export const fonts = {
   body: "'Plus Jakarta Sans', sans-serif",
@@ -113,17 +111,17 @@ function hexToRgbString(hex: string): string {
   return `${r}, ${g}, ${b}`
 }
 
-const limeGreyScale = {
-  grey: '#989D87',
-  'grey-lighten-5': '#F6FFD9',
-  'grey-lighten-4': '#E3ECC9',
-  'grey-lighten-3': '#CBD3B4',
-  'grey-lighten-2': '#B4BB9F',
-  'grey-lighten-1': '#989D87',
-  'grey-darken-1': '#7C806E',
-  'grey-darken-2': '#606355',
-  'grey-darken-3': '#43463D',
-  'grey-darken-4': '#2E2F2A',
+const darkGreyScale = {
+  grey: '#a3a3ab',
+  'grey-lighten-5': '#f3f3f3',
+  'grey-lighten-4': '#e2e2e8',
+  'grey-lighten-3': '#cfcfd6',
+  'grey-lighten-2': '#bcbcc4',
+  'grey-lighten-1': '#aaaab2',
+  'grey-darken-1': '#c6c6ce',
+  'grey-darken-2': '#b8b8c0',
+  'grey-darken-3': '#a3a3ab',
+  'grey-darken-4': '#8f8f97',
 }
 
 const lightGreyScale = {
@@ -143,19 +141,19 @@ function buildDarkColors (): AppThemeColors {
   return {
     primary: darkPalette.primary,
     'on-primary': darkPalette.onPrimary,
-    'primary-darken-1': '#B7DE18',
+    'primary-darken-1': darkPalette.primary,
     'on-primary-darken-1': darkPalette.onPrimary,
-    'primary-darken-2': '#A5C916',
+    'primary-darken-2': darkPalette.primary,
     'on-primary-darken-2': darkPalette.onPrimary,
-    'primary-lighten-1': '#D7F64A',
+    'primary-lighten-1': darkPalette.primary,
     'on-primary-lighten-1': darkPalette.onPrimary,
-    'primary-lighten-2': '#E4FA84',
+    'primary-lighten-2': darkPalette.primary,
     'on-primary-lighten-2': darkPalette.onPrimary,
-    secondary: '#989D87',
+    secondary: darkPalette.secondaryText,
     'on-secondary': darkPalette.background,
-    'secondary-darken-1': '#7C806E',
+    'secondary-darken-1': '#9a9aa2',
     'on-secondary-darken-1': darkPalette.background,
-    'secondary-lighten-1': '#CBD3B4',
+    'secondary-lighten-1': '#d0d0d6',
     'on-secondary-lighten-1': darkPalette.background,
     accent: darkPalette.primary,
     'on-accent': darkPalette.onPrimary,
@@ -168,9 +166,9 @@ function buildDarkColors (): AppThemeColors {
     'surface-light': darkPalette.surfaceLight,
     'on-surface-light': darkPalette.text,
     'surface-variant': darkPalette.surfaceVariant,
-    'on-surface-variant': '#989D87',
-    outline: '#989D87',
-    'outline-variant': '#2E2F2A',
+    'on-surface-variant': darkPalette.secondaryText,
+    outline: darkPalette.border,
+    'outline-variant': '#4a4a55',
     shadow: '#000000',
     error: darkPalette.error,
     'on-error': darkPalette.onPrimary,
@@ -180,21 +178,21 @@ function buildDarkColors (): AppThemeColors {
     'on-warning': darkPalette.onPrimary,
     info: darkPalette.info,
     'on-info': darkPalette.onPrimary,
-    white: '#F6FFD9',
+    white: '#ffffff',
     'on-white': darkPalette.background,
     black: darkPalette.background,
     'on-black': darkPalette.text,
-    ...limeGreyScale,
+    ...darkGreyScale,
     'on-grey': darkPalette.background,
     'on-grey-lighten-5': darkPalette.background,
     'on-grey-lighten-4': darkPalette.background,
     'on-grey-lighten-3': darkPalette.background,
     'on-grey-lighten-2': darkPalette.background,
     'on-grey-lighten-1': darkPalette.background,
-    'on-grey-darken-1': darkPalette.text,
-    'on-grey-darken-2': darkPalette.text,
-    'on-grey-darken-3': darkPalette.text,
-    'on-grey-darken-4': darkPalette.text,
+    'on-grey-darken-1': darkPalette.background,
+    'on-grey-darken-2': darkPalette.background,
+    'on-grey-darken-3': darkPalette.background,
+    'on-grey-darken-4': darkPalette.background,
     blue: darkPalette.info,
     'on-blue': darkPalette.onPrimary,
     green: darkPalette.success,
@@ -222,13 +220,13 @@ function buildLightColors (): AppThemeColors {
   return {
     primary: lightPalette.primary,
     'on-primary': lightPalette.onPrimary,
-    'primary-darken-1': '#B7DE18',
+    'primary-darken-1': '#c4ee42',
     'on-primary-darken-1': lightPalette.onPrimary,
-    'primary-darken-2': '#A5C916',
+    'primary-darken-2': '#b3dd2e',
     'on-primary-darken-2': lightPalette.onPrimary,
-    'primary-lighten-1': '#D7F64A',
+    'primary-lighten-1': '#e1ff8f',
     'on-primary-lighten-1': lightPalette.onPrimary,
-    'primary-lighten-2': '#E4FA84',
+    'primary-lighten-2': '#edffb8',
     'on-primary-lighten-2': lightPalette.onPrimary,
     secondary: lightPalette.secondaryText,
     'on-secondary': '#ffffff',
@@ -303,15 +301,15 @@ export function createAppTheme (mode: AppThemeName = 'dark') {
     dark: !light,
     colors: light ? buildLightColors() : buildDarkColors(),
     variables: {
-      'border-color': light ? '#1b1d16' : '#F6FFD9',
-      'border-opacity': light ? 0.2 : 0.6,
-      'high-emphasis-opacity': light ? 0.87 : 1,
-      'medium-emphasis-opacity': light ? 0.65 : 0.6,
-      'disabled-opacity': light ? 0.45 : 0.38,
+      'border-color': light ? '#1b1d16' : darkPalette.border,
+      'border-opacity': light ? 0.2 : 0.32,
+      'high-emphasis-opacity': 0.87,
+      'medium-emphasis-opacity': light ? 0.65 : 0.7,
+      'disabled-opacity': light ? 0.45 : 0.5,
       'idle-opacity': light ? 0.08 : 0.1,
-      'hover-opacity': light ? 0.06 : 0.06,
+      'hover-opacity': light ? 0.06 : 0.04,
       'focus-opacity': 0.12,
-      'selected-opacity': light ? 0.1 : 0.1,
+      'selected-opacity': light ? 0.1 : 0.08,
       'activated-opacity': light ? 0.14 : 0.12,
       'pressed-opacity': light ? 0.18 : 0.16,
       'dragged-opacity': 0.08,
@@ -349,16 +347,7 @@ export function installDesignTokens (mode: AppThemeName = 'dark'): void {
 
   const root = document.documentElement
   const colors = palettes[mode]
-  const dark = mode === 'dark'
-  const secondaryText = dark ? limeText60 : colors.secondaryText
-  const muted = dark ? limeText60 : colors.muted
-  const border = dark ? limeText60 : colors.border
-  const divider = dark ? limeText15 : colors.border
-  const secondaryTextRgb = hexToRgbString(dark ? colors.text : colors.secondaryText)
-  const mutedRgb = hexToRgbString(dark ? colors.text : colors.muted)
-  const borderRgb = hexToRgbString(dark ? colors.text : colors.border)
-  const dividerRgb = hexToRgbString(dark ? colors.text : colors.border)
-  const shadow = dark ? hexToRgbString(colors.background) : '110, 116, 100'
+  const shadow = mode === 'light' ? '110, 116, 100' : hexToRgbString(colors.background)
   const variables: Record<string, string> = {
     '--app-color-background': colors.background,
     '--app-color-surface': colors.surface,
@@ -369,13 +358,9 @@ export function installDesignTokens (mode: AppThemeName = 'dark'): void {
     '--app-color-primary-text': colors.primaryText,
     '--app-color-on-primary': colors.onPrimary,
     '--app-color-text': colors.text,
-    '--app-color-text-secondary': secondaryText,
-    '--app-color-muted': muted,
-    '--app-color-border': border,
-    '--app-color-divider': divider,
-    '--app-color-secondary-text-alpha': dark ? '0.6' : '1',
-    '--app-color-border-alpha': dark ? '0.6' : '1',
-    '--app-color-divider-alpha': dark ? '0.15' : '0.2',
+    '--app-color-text-secondary': colors.secondaryText,
+    '--app-color-muted': colors.muted,
+    '--app-color-border': colors.border,
     '--app-color-error': colors.error,
     '--app-color-warning': colors.warning,
     '--app-color-info': colors.info,
@@ -388,10 +373,9 @@ export function installDesignTokens (mode: AppThemeName = 'dark'): void {
     '--app-color-primary-rgb': hexToRgbString(colors.primary),
     '--app-color-primary-text-rgb': hexToRgbString(colors.primaryText),
     '--app-color-text-rgb': hexToRgbString(colors.text),
-    '--app-color-secondary-text-rgb': secondaryTextRgb,
-    '--app-color-muted-rgb': mutedRgb,
-    '--app-color-border-rgb': borderRgb,
-    '--app-color-divider-rgb': dividerRgb,
+    '--app-color-secondary-text-rgb': hexToRgbString(colors.secondaryText),
+    '--app-color-muted-rgb': hexToRgbString(colors.muted),
+    '--app-color-border-rgb': hexToRgbString(colors.border),
     '--app-color-error-rgb': hexToRgbString(colors.error),
     '--app-color-warning-rgb': hexToRgbString(colors.warning),
     '--app-color-info-rgb': hexToRgbString(colors.info),
