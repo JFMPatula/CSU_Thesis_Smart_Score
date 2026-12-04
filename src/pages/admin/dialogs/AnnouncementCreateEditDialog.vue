@@ -425,12 +425,12 @@ const removeImage = async () => {
 }
 
 .upload-area:hover {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
   background-color: rgba(var(--v-theme-primary), 0.1);
 }
 
 .upload-area.dragover {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
   background-color: rgba(var(--v-theme-primary), 0.2);
   transform: scale(1.02);
 }

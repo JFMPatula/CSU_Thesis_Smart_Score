@@ -106,7 +106,6 @@
 
                         <v-btn
                           class="text-none hero-btn-secondary"
-                          color="white"
                           size="large"
                           variant="outlined"
                           block
@@ -151,7 +150,6 @@
 
                         <v-btn
                           class="text-none hero-btn-secondary"
-                          color="white"
                           size="large"
                           variant="outlined"
                           @click="openGithub"

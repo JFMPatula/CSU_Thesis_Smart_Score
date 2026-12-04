@@ -8,6 +8,7 @@
 import { readonly, ref } from 'vue'
 import { vuetify } from '@/plugins/vuetify'
 import { createDynamicThemes } from '@/themes'
+import { installDesignTokens, persistTheme, type AppThemeName } from '@/styles/tokens'
 
 // Global state for theme loading
 const isThemeLoaded = ref(false)
@@ -36,6 +37,8 @@ export function useTheme () {
         vuetify.theme.themes.value.dark = themes.dark
       }
 
+      installDesignTokens(getCurrentTheme())
+
       isThemeLoaded.value = true
       console.log('Dynamic themes loaded successfully')
     } catch (error) {
@@ -48,30 +51,33 @@ export function useTheme () {
     }
   }
 
+  const applyTheme = (themeName: AppThemeName): void => {
+    if (vuetify.theme) {
+      vuetify.theme.global.name.value = themeName
+    }
+    installDesignTokens(themeName)
+    persistTheme(themeName)
+  }
+
   /**
    * Toggle between light and dark themes
    */
   const toggleTheme = (): void => {
-    if (vuetify.theme) {
-      const currentTheme = vuetify.theme.global.name.value
-      vuetify.theme.global.name.value = currentTheme === 'light' ? 'dark' : 'light'
-    }
+    applyTheme(getCurrentTheme() === 'light' ? 'dark' : 'light')
   }
 
   /**
    * Set specific theme
    */
-  const setTheme = (themeName: 'light' | 'dark'): void => {
-    if (vuetify.theme) {
-      vuetify.theme.global.name.value = themeName
-    }
+  const setTheme = (themeName: AppThemeName): void => {
+    applyTheme(themeName)
   }
 
   /**
    * Get current theme name
    */
-  const getCurrentTheme = (): string => {
-    return vuetify.theme?.global.name.value || 'light'
+  const getCurrentTheme = (): AppThemeName => {
+    return vuetify.theme?.global.name.value === 'light' ? 'light' : 'dark'
   }
 
   return {

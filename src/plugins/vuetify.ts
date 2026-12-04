@@ -11,16 +11,14 @@ import { createVuetify } from 'vuetify'
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 
-import { createAppTheme } from '@/styles/tokens'
-
-const appTheme = createAppTheme()
+import { createAppTheme, getStoredTheme } from '@/styles/tokens'
 
 const vuetify = createVuetify({
   theme: {
-    defaultTheme: 'dark',
+    defaultTheme: getStoredTheme(),
     themes: {
-      light: appTheme,
-      dark: appTheme,
+      light: createAppTheme('light'),
+      dark: createAppTheme('dark'),
     },
   },
 })

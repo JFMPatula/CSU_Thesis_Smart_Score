@@ -237,12 +237,12 @@ onUnmounted(() => {
 }
 
 .drop-zone:hover {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
 
 }
 
 .drop-zone-active {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
 
   border-width: 3px;
 }

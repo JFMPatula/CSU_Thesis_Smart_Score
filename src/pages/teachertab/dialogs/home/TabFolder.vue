@@ -128,7 +128,7 @@ const toggleCollapse = () => {
         <!-- Tab Content -->
         <div class="tab-content">
           <v-icon
-            :color="activeSection === section.id ? 'on-primary' : section.color"
+            :color="activeSection === section.id ? `on-${section.color}` : section.color"
             :size="$vuetify.display.mobile && isCollapsed ? 14 : 20"
             class="tab-icon"
           >
@@ -190,7 +190,7 @@ const toggleCollapse = () => {
   border: 1px solid var(--tab-color);
   border-right: none;
   overflow: hidden;
-  box-shadow: -2px 2px 8px rgba(var(--app-color-background-rgb), 0.5);
+  box-shadow: -2px 2px 8px rgba(var(--app-color-shadow-rgb), 0.5);
   backdrop-filter: blur(10px);
 }
 
@@ -256,13 +256,13 @@ const toggleCollapse = () => {
 /* Normal expanded state styles - icons only */
 .folder-tab:not(.collapsed):hover {
   transform: translateX(-6px) scale(1.02);
-  box-shadow: -3px 3px 12px rgba(var(--app-color-background-rgb), 0.45);
+  box-shadow: -3px 3px 12px rgba(var(--app-color-shadow-rgb), 0.45);
 }
 
 .folder-tab:not(.collapsed).active {
   background: linear-gradient(135deg, var(--tab-color), var(--tab-color-dark, var(--tab-color)));
   transform: translateX(-8px) scale(1.05);
-  box-shadow: -4px 4px 16px rgba(var(--app-color-background-rgb), 0.5);
+  box-shadow: -4px 4px 16px rgba(var(--app-color-shadow-rgb), 0.5);
 }
 
 .tab-content {
@@ -319,7 +319,7 @@ const toggleCollapse = () => {
 .collapse-btn-visual:hover {
   background: var(--app-color-surface) !important;
   transform: translateX(-2px);
-  box-shadow: -3px 3px 10px rgba(var(--app-color-background-rgb), 0.4) !important;
+  box-shadow: -3px 3px 10px rgba(var(--app-color-shadow-rgb), 0.4) !important;
 }
 
 /* Collapsed state for button */
@@ -429,12 +429,12 @@ const toggleCollapse = () => {
   }
 
   .folder-tab {
-    box-shadow: -2px 2px 8px rgba(var(--app-color-background-rgb), 0.5);
+    box-shadow: -2px 2px 8px rgba(var(--app-color-shadow-rgb), 0.5);
   }
 
   .folder-tab:hover,
   .folder-tab.active {
-    box-shadow: -6px 6px 20px rgba(var(--app-color-background-rgb), 0.6);
+    box-shadow: -6px 6px 20px rgba(var(--app-color-shadow-rgb), 0.6);
   }
 }
 </style>

@@ -197,7 +197,7 @@ const editAnnouncement = () => {
   top: 0;
   z-index: 10;
   background: rgb(var(--v-theme-surface));
-  box-shadow: 0 2px 4px rgba(var(--app-color-background-rgb), 0.5);
+  box-shadow: 0 2px 4px rgba(var(--app-color-shadow-rgb), 0.5);
 }
 
 .scrollable-content {
@@ -213,7 +213,7 @@ const editAnnouncement = () => {
   z-index: 10;
   background: rgb(var(--v-theme-surface));
   border-top: 1px solid rgba(var(--v-border-color), 0.12);
-  box-shadow: 0 -2px 4px rgba(var(--app-color-background-rgb), 0.5);
+  box-shadow: 0 -2px 4px rgba(var(--app-color-shadow-rgb), 0.5);
 }
 
 .image-section {

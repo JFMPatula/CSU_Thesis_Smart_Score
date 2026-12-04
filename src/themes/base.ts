@@ -32,11 +32,11 @@ async function getColorsFromExternal (): Promise<{ primary: string, secondary: s
 export { getColorsFromExternal }
 
 export function createLightTheme (_primaryColor: string, _secondaryColor: string) {
-  return createAppTheme()
+  return createAppTheme('light')
 }
 
 export function createDarkTheme (_primaryColor: string, _secondaryColor: string) {
-  return createAppTheme()
+  return createAppTheme('dark')
 }
 
 export async function createDynamicThemes () {

@@ -493,7 +493,7 @@ watch(logs, () => {
 
 .timeline-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(var(--app-color-background-rgb), 0.5) !important;
+  box-shadow: 0 8px 25px rgba(var(--app-color-shadow-rgb), 0.5) !important;
 }
 
 .timeline-card::before {

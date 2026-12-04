@@ -537,7 +537,7 @@ onUnmounted(() => {
 
 .announcement-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(var(--app-color-background-rgb), 0.5);
+  box-shadow: 0 8px 25px rgba(var(--app-color-shadow-rgb), 0.5);
 }
 
 .image-container {

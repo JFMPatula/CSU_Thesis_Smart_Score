@@ -281,12 +281,12 @@ const formatDate = (dateString: string) => {
 
 .v-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(var(--app-color-background-rgb), 0.5) !important;
+  box-shadow: 0 4px 12px rgba(var(--app-color-shadow-rgb), 0.5) !important;
 }
 
 .v-card[style*="cursor: pointer"]:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 25px rgba(var(--app-color-background-rgb), 0.5) !important;
+  box-shadow: 0 8px 25px rgba(var(--app-color-shadow-rgb), 0.5) !important;
 }
 
 .v-card[style*="border-style: dashed"] {
@@ -296,6 +296,6 @@ const formatDate = (dateString: string) => {
 
 .v-card[style*="border-style: dashed"]:hover {
   background: rgba(var(--v-theme-primary), 0.05);
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
 }
 </style>

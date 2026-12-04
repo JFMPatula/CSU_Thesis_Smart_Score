@@ -88,7 +88,7 @@ onMounted(async () => {
       <v-progress-circular
         indeterminate
         size="64"
-        color="white"
+        color="primary"
       />
       <div class="text-h6 mt-4">
         {{ isLoadingTheme ? 'Loading theme...' : 'Loading page data...' }}
@@ -146,7 +146,7 @@ onMounted(async () => {
           <!-- Toggle Mode Section -->
           <div class="auth-social-container mt-4">
             <div class="text-center">
-              <v-divider class="mb-4" color="white" opacity="0.3" />
+              <v-divider class="mb-4" color="on-surface" opacity="0.2" />
 
               <!-- Toggle Mode Button -->
               <v-btn

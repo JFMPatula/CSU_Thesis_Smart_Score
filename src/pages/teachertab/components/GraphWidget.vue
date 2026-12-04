@@ -1,15 +1,37 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
+import { useTheme } from 'vuetify'
 import { useAnswerKeysStore, type AnswerKey } from '@/stores/answerKeysData'
 import { useStudentsStore, type Student } from '@/stores/studentsData'
 import { getScoreColor } from '@/pages/student/utils/helpers'
-import { palette } from '@/styles/tokens'
 
 const answerKeysStore = useAnswerKeysStore()
 const studentsStore = useStudentsStore()
+const theme = useTheme()
 
 // Chart configuration
 const chartType = ref<'bar' | 'line'>('bar')
+
+const chartColors = computed(() => {
+  const colors = theme.current.value.colors
+  return {
+    primary: colors.primary,
+    info: colors.info,
+    warning: colors.warning,
+    error: colors.error,
+    surface: colors.surface,
+    muted: colors['on-surface-variant'] || colors.outline,
+    text: colors['on-surface'],
+  }
+})
+
+const getChartScoreColor = (score: number) => {
+  const colors = chartColors.value
+  if (score >= 90) return colors.primary
+  if (score >= 80) return colors.info
+  if (score >= 70) return colors.warning
+  return colors.error
+}
 
 // Computed properties
 const loading = computed(() => answerKeysStore.loading || studentsStore.loading)
@@ -92,7 +114,7 @@ const averageScoreChartData = computed(() => {
     label: stat.quiz.title,
     value: stat.averageScore,
     students: stat.gradedStudents,
-    color: getScoreColor(stat.averageScore)
+    color: getChartScoreColor(stat.averageScore)
   }))
 })
 
@@ -104,10 +126,10 @@ const scoreDistributionData = computed(() => {
   const totalNeedsImprovement = quizStatistics.value.reduce((sum, stat) => sum + stat.scoreRanges.needsImprovement, 0)
 
   return [
-    { label: 'Excellent (90-100%)', value: totalExcellent, color: palette.primary },
-    { label: 'Good (80-89%)', value: totalGood, color: palette.info },
-    { label: 'Satisfactory (70-79%)', value: totalSatisfactory, color: palette.warning },
-    { label: 'Needs Improvement (<70%)', value: totalNeedsImprovement, color: palette.error }
+    { label: 'Excellent (90-100%)', value: totalExcellent, color: chartColors.value.primary },
+    { label: 'Good (80-89%)', value: totalGood, color: chartColors.value.info },
+    { label: 'Satisfactory (70-79%)', value: totalSatisfactory, color: chartColors.value.warning },
+    { label: 'Needs Improvement (<70%)', value: totalNeedsImprovement, color: chartColors.value.error }
   ]
 })
 
@@ -281,7 +303,7 @@ onMounted(async () => {
                                 size="x-small"
                                 :color="data.color"
                                 variant="flat"
-                                class="text-white font-weight-bold"
+                                class="font-weight-bold"
                                 style="font-size: 10px;"
                               >
                                 {{ data.value }}%
@@ -320,7 +342,7 @@ onMounted(async () => {
                       <!-- Grid lines -->
                       <defs>
                         <pattern id="grid" width="80" height="30" patternUnits="userSpaceOnUse">
-                          <path d="M 80 0 L 0 0 0 30" fill="none" :stroke="palette.muted" stroke-width="1"/>
+                          <path d="M 80 0 L 0 0 0 30" fill="none" :stroke="chartColors.muted" stroke-width="1"/>
                         </pattern>
                       </defs>
                       <rect width="100%" height="100%" fill="url(#grid)" />
@@ -338,7 +360,7 @@ onMounted(async () => {
                           `${70 + (index * (700 / Math.max(averageScoreChartData.length - 1, 1)))},${280 - (data.value / 100) * 260}`
                         ).join(' ')"
                         fill="none"
-                        :stroke="palette.primary"
+                        :stroke="chartColors.primary"
                         stroke-width="3"
                       />
 
@@ -350,7 +372,7 @@ onMounted(async () => {
                         :cy="280 - (data.value / 100) * 260"
                         r="6"
                         :fill="data.color"
-                        :stroke="palette.surface"
+                        :stroke="chartColors.surface"
                         stroke-width="2"
                       />
                     </svg>
@@ -396,13 +418,13 @@ onMounted(async () => {
                         :key="index"
                         :d="generateArcPath(segment, index)"
                         :fill="segment.color"
-                        :stroke="palette.surface"
+                        :stroke="chartColors.surface"
                         stroke-width="2"
                       />
                     </g>
                     <!-- Center text -->
-                    <text x="100" y="95" text-anchor="middle" :fill="palette.muted" font-size="12">Total</text>
-                    <text x="100" y="115" text-anchor="middle" :fill="palette.text" font-size="16" font-weight="bold">
+                    <text x="100" y="95" text-anchor="middle" :fill="chartColors.muted" font-size="12">Total</text>
+                    <text x="100" y="115" text-anchor="middle" :fill="chartColors.text" font-size="16" font-weight="bold">
                       {{ scoreDistributionData.reduce((sum, item) => sum + item.value, 0) }}
                     </text>
                   </svg>

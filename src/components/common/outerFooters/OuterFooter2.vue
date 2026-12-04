@@ -13,6 +13,10 @@ const { mobile } = useDisplay();
 const isMobile = computed(() => mobile.value);
 
 const footerConfig = computed(() => props.config?.footer);
+const footerTextClass = computed(() => {
+  const color = footerConfig.value?.color;
+  return color ? `text-on-${color}` : "text-on-surface";
+});
 const currentYear = computed(() => new Date().getFullYear());
 
 function openLink(url: string) {
@@ -24,7 +28,7 @@ function openLink(url: string) {
   <v-footer
     v-if="config?.showFooter && footerConfig"
     app
-    class="text-white"
+    :class="footerTextClass"
     :color="footerConfig.color"
     elevation="4"
   >
@@ -45,7 +49,7 @@ function openLink(url: string) {
               {{ footerConfig.companyName }}
             </div>
 
-            <div :class="isMobile ? 'text-body-2 text-grey-lighten-1 mb-2' : 'text-body-1 text-grey-lighten-1 mb-4'">
+            <div :class="isMobile ? 'text-body-2 text-on-grey-darken-3 mb-2' : 'text-body-1 text-on-grey-darken-3 mb-4'">
               {{ footerConfig.tagline }}
             </div>
           </div>
@@ -64,7 +68,7 @@ function openLink(url: string) {
               <div class="text-h6 font-weight-bold mb-2">
                 {{ footerConfig.thesisTeam.title }}
               </div>
-              <div class="text-body-2 text-grey-lighten-1 mb-4">
+              <div class="text-body-2 text-on-grey-darken-3 mb-4">
                 {{ footerConfig.thesisTeam.subtitle }}
               </div>
 
@@ -93,7 +97,7 @@ function openLink(url: string) {
                       {{ member.name }}
                     </v-card-title>
 
-                    <v-card-subtitle class="text-caption text-grey-lighten-1">
+                    <v-card-subtitle class="text-caption text-on-grey-darken-3">
                       {{ member.role }}
                     </v-card-subtitle>
                   </div>
@@ -108,7 +112,7 @@ function openLink(url: string) {
                 <span class="text-body-2 font-weight-medium">{{ footerConfig.thesisTeam.title }}</span>
               </v-expansion-panel-title>
               <v-expansion-panel-text>
-                <div class="text-caption text-grey-lighten-1 mb-2">
+                <div class="text-caption text-on-grey-darken-3 mb-2">
                   {{ footerConfig.thesisTeam.subtitle }}
                 </div>
 
@@ -130,7 +134,7 @@ function openLink(url: string) {
                       </v-avatar>
                       <div>
                         <div class="text-body-2 font-weight-medium">{{ member.name }}</div>
-                        <div class="text-caption text-grey-lighten-1">{{ member.role }}</div>
+                        <div class="text-caption text-on-grey-darken-3">{{ member.role }}</div>
                       </div>
                     </div>
                   </v-col>
@@ -165,7 +169,7 @@ function openLink(url: string) {
 
           <!-- Technologies Section with Enhanced Styling -->
           <div class="mb-6">
-            <div class="text-body-2 text-grey-lighten-2 mb-3">Powered by</div>
+            <div class="text-body-2 text-on-grey-darken-3 mb-3">Powered by</div>
 
             <v-row justify="center" class="no-gutters">
               <v-col
@@ -196,7 +200,7 @@ function openLink(url: string) {
 
       <v-row justify="center" class="text-center">
         <v-col cols="12">
-          <div class="text-caption text-grey-lighten-1">
+          <div class="text-caption text-on-grey-darken-3">
             {{ currentYear }} © {{ footerConfig.copyright }}
           </div>
         </v-col>

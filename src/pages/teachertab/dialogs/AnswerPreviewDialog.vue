@@ -925,7 +925,7 @@ const closeDialog = () => {
 
 .answer-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(var(--app-color-background-rgb), 0.5);
+  box-shadow: 0 4px 12px rgba(var(--app-color-shadow-rgb), 0.5);
 }
 
 .border-warning {

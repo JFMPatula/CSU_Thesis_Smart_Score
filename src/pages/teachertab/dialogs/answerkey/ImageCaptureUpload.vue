@@ -612,7 +612,7 @@ onUnmounted(() => {
 }
 
 .dropzone:hover {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.15);
 }
@@ -622,7 +622,7 @@ onUnmounted(() => {
 }
 
 .dropzone.dragover {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
   border-style: solid;
   background: linear-gradient(145deg, rgba(var(--v-theme-primary), 0.05), rgba(var(--v-theme-primary), 0.1));
   transform: translateY(-4px) scale(1.02);
@@ -651,7 +651,7 @@ onUnmounted(() => {
 
 .upload-icon {
   transition: all 0.3s ease;
-  filter: drop-shadow(0 2px 4px rgba(var(--app-color-background-rgb), 0.4));
+  filter: drop-shadow(0 2px 4px rgba(var(--app-color-shadow-rgb), 0.4));
 }
 
 .dropzone:hover .upload-icon {
@@ -660,7 +660,7 @@ onUnmounted(() => {
 
 .dropzone.dragover .upload-icon {
   transform: scale(1.2) rotate(5deg);
-  color: rgb(var(--v-theme-primary)) !important;
+  color: var(--app-color-primary-text) !important;
 }
 
 @keyframes shake {
@@ -670,7 +670,7 @@ onUnmounted(() => {
 }
 
 .text-primary {
-  color: rgb(var(--v-theme-primary)) !important;
+  color: var(--app-color-primary-text) !important;
 }
 
 .text-error {

@@ -457,7 +457,7 @@
 
 .mobile-nav-item.v-list-item--active {
   background: rgba(var(--v-theme-primary), 0.12) !important;
-  color: rgb(var(--v-theme-primary));
+  color: var(--app-color-primary-text);
 }
 
 /* Mobile CTA Item Styling */

@@ -2,7 +2,7 @@
   <v-footer
     v-if="config?.showFooter && footerConfig"
     app
-    class="text-white"
+    class="text-on-surface"
     color="surface-light"
   >
     <v-container :class="isMobile ? 'py-2' : undefined">

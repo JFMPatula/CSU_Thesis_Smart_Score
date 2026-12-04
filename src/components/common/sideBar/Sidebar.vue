@@ -205,7 +205,7 @@ onMounted(() => {
 
 .v-list-item--active {
   background-color: rgba(var(--v-theme-primary), 0.1) !important;
-  color: rgb(var(--v-theme-primary)) !important;
+  color: var(--app-color-primary-text) !important;
 }
 
 .v-list-item:hover {

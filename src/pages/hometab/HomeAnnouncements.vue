@@ -325,12 +325,11 @@ onMounted(async () => {
   transform: scale(1.02);
 }
 
-.announcement-slide.has-image {
-  background: linear-gradient(135deg, rgba(var(--v-theme-primary), 0.8), rgba(var(--v-theme-secondary), 0.8));
-}
-
+.announcement-slide.has-image,
 .announcement-slide:not(.has-image) {
-  background: linear-gradient(135deg, rgba(var(--v-theme-primary), 0.9), rgba(var(--v-theme-secondary), 0.9));
+  background:
+    radial-gradient(120% 130% at 0% 0%, rgba(var(--v-theme-primary), 0.3), transparent 55%),
+    linear-gradient(135deg, #2a2a33, #1b1b21);
 }
 
 .slide-background {
@@ -352,9 +351,9 @@ onMounted(async () => {
   bottom: 0;
   background: linear-gradient(
     to bottom,
-    rgba(var(--app-color-background-rgb), 0.2) 0%,
-    rgba(var(--app-color-background-rgb), 0.6) 70%,
-    rgba(var(--app-color-background-rgb), 0.8) 100%
+    rgba(14, 14, 18, 0.25) 0%,
+    rgba(14, 14, 18, 0.65) 70%,
+    rgba(14, 14, 18, 0.85) 100%
   );
 }
 
@@ -365,18 +364,18 @@ onMounted(async () => {
 }
 
 .content-wrapper {
-  background: rgba(var(--app-color-background-rgb), 0.3);
+  background: rgba(14, 14, 18, 0.35);
   border-radius: 12px;
   padding: 24px;
   backdrop-filter: blur(10px);
 }
 
 .slide-title {
-  text-shadow: 0 2px 4px rgba(var(--app-color-background-rgb), 0.5);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
 .slide-description {
-  text-shadow: 0 1px 2px rgba(var(--app-color-background-rgb), 0.5);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .line-clamp-3 {

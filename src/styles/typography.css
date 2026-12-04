@@ -6,7 +6,12 @@ body,
   font-family: var(--app-font-body, 'Plus Jakarta Sans', sans-serif);
 }
 
-html {
+html[data-app-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-app-theme='dark'],
+html:not([data-app-theme]) {
   color-scheme: dark;
 }
 

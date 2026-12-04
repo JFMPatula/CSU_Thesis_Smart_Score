@@ -248,7 +248,7 @@ watch(
 
 .qr-image {
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(var(--app-color-background-rgb), 0.4);
+  box-shadow: 0 2px 8px rgba(var(--app-color-shadow-rgb), 0.4);
   background-color: white;
   padding: 8px;
 }

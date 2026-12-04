@@ -43,7 +43,7 @@
   font-size: 3rem;
   font-weight: 700;
   line-height: 1.2;
-  color: rgb(var(--v-theme-primary));
+  color: var(--app-color-primary-text);
   margin-bottom: 1rem;
 }
 
@@ -78,8 +78,8 @@
 }
 
 .hero-btn-secondary {
-  border: 2px solid rgba(var(--v-theme-primary), 0.5) !important;
-  color: rgb(var(--v-theme-primary)) !important;
+  border: 2px solid rgba(var(--app-color-primary-text-rgb), 0.5) !important;
+  color: var(--app-color-primary-text) !important;
   padding: 0 2rem !important;
   height: 48px !important;
   font-weight: 600 !important;
@@ -147,7 +147,7 @@
   font-size: 2rem !important;
   text-align: center;
   margin-bottom: 1rem !important;
-  color: rgb(var(--v-theme-primary));
+  color: var(--app-color-primary-text);
 }
 
 .mobile-subtitle {
@@ -237,7 +237,7 @@
 }
 
 .gradient-text {
-  background: linear-gradient(45deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-on-surface)));
+  background: linear-gradient(45deg, var(--app-color-primary-text), rgb(var(--v-theme-on-surface)));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -433,7 +433,7 @@
 }
 
 .Vue-Toastification__toast .Vue-Toastification__icon {
-  color: var(--app-color-primary);
+  color: var(--app-color-primary-text);
 }
 
 .Vue-Toastification__toast--error .Vue-Toastification__icon {
@@ -449,7 +449,7 @@
 }
 
 .Vue-Toastification__toast--success {
-  border-color: var(--app-color-primary);
+  border-color: var(--app-color-success);
 }
 
 .Vue-Toastification__toast--error {
@@ -465,33 +465,86 @@
 }
 
 .Vue-Toastification__progress-bar {
-  background: var(--app-color-primary);
+  background: var(--app-color-primary-text);
 }
 
 .Vue-Toastification__close-button {
   color: var(--app-color-text);
 }
 
-/* Keep content legible on light accent surfaces */
+/* Keep content legible on themed accent surfaces. on-* flips per theme. */
 .bg-primary .text-white,
-.bg-success .text-white,
-.bg-warning .text-white,
-.bg-info .text-white,
-.bg-error .text-white,
+.bg-primary-darken-1 .text-white,
+.bg-primary-darken-2 .text-white,
+.bg-primary-lighten-1 .text-white,
+.bg-primary-lighten-2 .text-white,
+.bg-accent .text-white,
+.bg-gold .text-white,
+.bg-purple .text-white,
 .v-avatar.bg-primary .v-icon,
+.v-avatar.bg-primary-darken-1 .v-icon,
+.v-avatar.bg-primary-darken-2 .v-icon,
+.v-avatar.bg-primary-lighten-1 .v-icon,
+.v-avatar.bg-primary-lighten-2 .v-icon,
+.v-avatar.bg-accent .v-icon,
+.v-avatar.bg-gold .v-icon,
+.v-avatar.bg-purple .v-icon {
+  color: rgb(var(--v-theme-on-primary)) !important;
+}
+
+.bg-success .text-white,
+.bg-green .text-white,
+.bg-light-green .text-white,
 .v-avatar.bg-success .v-icon,
+.v-avatar.bg-green .v-icon,
+.v-avatar.bg-light-green .v-icon {
+  color: rgb(var(--v-theme-on-success)) !important;
+}
+
+.bg-error .text-white,
+.bg-red .text-white,
+.bg-deep-orange .text-white,
+.v-avatar.bg-error .v-icon,
+.v-avatar.bg-red .v-icon,
+.v-avatar.bg-deep-orange .v-icon {
+  color: rgb(var(--v-theme-on-error)) !important;
+}
+
+.bg-warning .text-white,
+.bg-orange .text-white,
 .v-avatar.bg-warning .v-icon,
+.v-avatar.bg-orange .v-icon {
+  color: rgb(var(--v-theme-on-warning)) !important;
+}
+
+.bg-info .text-white,
+.bg-blue .text-white,
+.bg-indigo .text-white,
+.bg-teal .text-white,
 .v-avatar.bg-info .v-icon,
-.v-avatar.bg-error .v-icon {
-  color: var(--app-color-on-primary) !important;
+.v-avatar.bg-blue .v-icon,
+.v-avatar.bg-indigo .v-icon,
+.v-avatar.bg-teal .v-icon {
+  color: rgb(var(--v-theme-on-info)) !important;
+}
+
+.bg-grey .text-white,
+.v-avatar.bg-grey .v-icon {
+  color: rgb(var(--v-theme-on-grey)) !important;
 }
 
 .v-snackbar.bg-error {
-  color: var(--app-color-on-primary);
+  color: rgb(var(--v-theme-on-error));
 }
 
 .v-snackbar.bg-error .v-btn {
-  color: var(--app-color-on-primary) !important;
+  color: rgb(var(--v-theme-on-error)) !important;
+}
+
+/* Lime is a light fill, so primary text needs a darker olive in light mode. */
+:root[data-app-theme='light'] .text-primary,
+:root[data-app-theme='light'] .text-accent {
+  color: var(--app-color-primary-text) !important;
 }
 
 /* Surfaces, focus, and native controls */
@@ -501,7 +554,7 @@
 }
 
 :focus-visible {
-  outline: 2px solid rgba(var(--app-color-primary-rgb), 0.7);
+  outline: 2px solid rgba(var(--app-color-primary-text-rgb), 0.7);
   outline-offset: 2px;
 }
 

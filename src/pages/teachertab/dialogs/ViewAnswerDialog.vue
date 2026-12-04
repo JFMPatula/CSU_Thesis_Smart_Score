@@ -1078,7 +1078,7 @@ const removeSelectedAnswers = () => {
 
 .question-number {
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
+  color: var(--app-color-primary-text);
   min-width: 20px;
 }
 
@@ -1144,7 +1144,7 @@ const removeSelectedAnswers = () => {
 }
 
 .dropzone:hover {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
   background: rgba(var(--v-theme-primary), 0.04);
 }
 
@@ -1153,7 +1153,7 @@ const removeSelectedAnswers = () => {
 }
 
 .dropzone.dragover {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
   background: rgba(var(--v-theme-primary), 0.08);
   transform: scale(1.02);
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.15);
@@ -1169,7 +1169,7 @@ const removeSelectedAnswers = () => {
 }
 
 .dropzone.processing {
-  border-color: rgb(var(--v-theme-primary));
+  border-color: var(--app-color-primary-text);
   background: rgba(var(--v-theme-primary), 0.04);
   cursor: default;
 }

@@ -62,7 +62,7 @@
   backdrop-filter: blur(10px);
   border-radius: 16px !important;
   border: 1px solid rgba(var(--v-theme-outline-variant), 0.3);
-  box-shadow: 0 8px 32px rgba(var(--app-color-background-rgb), 0.5) !important;
+  box-shadow: 0 8px 32px rgba(var(--app-color-shadow-rgb), 0.3) !important;
 }
 
 .auth-back-btn {
@@ -124,14 +124,14 @@
 }
 
 .auth-toggle-btn {
-  background: rgba(var(--v-theme-primary), 0.1) !important;
-  border: 1px solid rgba(var(--v-theme-primary), 0.3) !important;
-  color: rgb(var(--v-theme-primary)) !important;
+  background: rgba(var(--app-color-primary-text-rgb), 0.1) !important;
+  border: 1px solid rgba(var(--app-color-primary-text-rgb), 0.3) !important;
+  color: var(--app-color-primary-text) !important;
   backdrop-filter: blur(5px);
 }
 
 .auth-toggle-btn:hover {
-  background: rgba(var(--v-theme-primary), 0.2) !important;
+  background: rgba(var(--app-color-primary-text-rgb), 0.2) !important;
 }
 
 /* Background Patterns */
